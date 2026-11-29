@@ -238,8 +238,15 @@ main{
  color:#17283c;
 }
 .feedback-actions{
- display:flex;gap:7px;align-items:center;margin-top:8px;
+ display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:8px;
 }
+.feedback-note{
+ width:100%;max-width:420px;min-height:42px;resize:vertical;
+ border:1px solid #c9dced;background:#fff;color:#52708c;
+ border-radius:8px;padding:7px 9px;font-size:12px;
+ font-family:inherit;
+}
+.feedback-note:focus{outline:2px solid #88c7f3;outline-offset:1px;}
 .feedback-btn{
  border:1px solid #c9dced;background:#fff;color:#52708c;
  border-radius:8px;padding:5px 9px;font-size:11px;
