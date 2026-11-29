@@ -904,9 +904,11 @@ color:#17283c;
   <div class="knowledge-test-actions">
    <button onclick="saveKnowledgeTest()">Save knowledge</button>
    <button onclick="loadKnowledgeTest()">Refresh list</button>
+   <button onclick="scanKnowledgeCleanup()">Scan for cleanup</button>
    <button onclick="closeKnowledgeTest()">Close</button>
   </div>
   <div id="knowledgeTestStatus" class="knowledge-test-status">Ready. Save a test entry.</div>
+  <div id="knowledgeCleanupReport" class="knowledge-test-list"></div>
   <div id="knowledgeTestList" class="knowledge-test-list"></div>
  </section>
 </div>
@@ -2471,6 +2473,36 @@ async function loadKnowledgeTest(){
   if(status && !status.textContent.startsWith("SUCCESS") && !status.textContent.startsWith("Already saved"))
    setKnowledgeTestStatus("Loaded "+entries.length+" knowledge entr"+(entries.length===1?"y.":"ies."));
  }catch(error){list.textContent="Could not load entries.";setKnowledgeTestStatus("ERROR: "+error.message);}
+}
+async function scanKnowledgeCleanup(){
+ const reportBox=document.getElementById("knowledgeCleanupReport");
+ if(!reportBox)return;
+ reportBox.textContent="Scanning your saved knowledge...";
+ try{
+  const result=await knowledgeApi("/knowledge/cleanup/scan");
+  const report=result.report||{};
+  reportBox.replaceChildren();
+  const summary=document.createElement("div");
+  summary.className="knowledge-test-status";
+  summary.textContent="Scanned "+(report.scanned||0)+" entries. Exact duplicate groups: "+(report.duplicateGroups||[]).length+". Entries needing review: "+(report.reviewCandidates||[]).length+". No data was changed or deleted.";
+  reportBox.appendChild(summary);
+  (report.duplicateGroups||[]).forEach(group=>{
+   const card=document.createElement("div");card.className="knowledge-test-item";
+   const title=document.createElement("strong");title.textContent="Exact duplicate: "+(group.topic||"Untitled");
+   const detail=document.createElement("div");detail.textContent=group.count+" matching entries. Review before removing any copy.";
+   card.append(title,detail);reportBox.appendChild(card);
+  });
+  (report.reviewCandidates||[]).forEach(entry=>{
+   const card=document.createElement("div");card.className="knowledge-test-item";
+   const title=document.createElement("strong");title.textContent=(entry.topic||"Untitled")+" — "+entry.score+"/100 ("+entry.label+")";
+   const detail=document.createElement("div");detail.textContent=(entry.reasons||[]).join(" ")+" This is only a review signal, not proof that the information is wrong.";
+   card.append(title,detail);reportBox.appendChild(card);
+  });
+  if(!(report.duplicateGroups||[]).length && !(report.reviewCandidates||[]).length){
+   const empty=document.createElement("div");empty.className="knowledge-test-status";empty.textContent="No exact duplicates or low-score entries found in this scan.";
+   reportBox.appendChild(empty);
+  }
+ }catch(error){reportBox.textContent="Cleanup scan failed: "+error.message;}
 }
 async function deleteKnowledgeTest(id){
  if(!id)return;
