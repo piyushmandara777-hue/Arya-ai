@@ -1461,6 +1461,35 @@ async function reviewKnowledgeProposal(proposal, decision, status, buttons, acce
   }
 }
 
+function showKnowledgeConflicts(parent, conflicts){
+  if(!Array.isArray(conflicts)||!conflicts.length) return;
+  const box=document.createElement("div");
+  box.className="memory-proposals";
+  const heading=document.createElement("div");
+  heading.className="memory-proposal-title";
+  heading.textContent="Possible knowledge conflict — please review";
+  box.appendChild(heading);
+  conflicts.forEach(conflict=>{
+    const topic=document.createElement("div");
+    topic.className="memory-proposal-item";
+    topic.textContent="Related topic: "+(conflict.topic||"Knowledge");
+    const reasons=document.createElement("div");
+    reasons.className="memory-proposal-item";
+    reasons.textContent=(Array.isArray(conflict.reasons)?conflict.reasons:[]).join(" ");
+    const saved=document.createElement("div");
+    saved.className="memory-proposal-item";
+    saved.textContent="Already saved: "+(conflict.savedContent||"");
+    const incoming=document.createElement("div");
+    incoming.className="memory-proposal-item";
+    incoming.textContent="New answer: "+(conflict.newContent||"");
+    const note=document.createElement("div");
+    note.className="memory-proposal-status";
+    note.textContent="This is only a possible mismatch. ARYA has not changed or deleted anything.";
+    box.append(topic,reasons,saved,incoming,note);
+  });
+  parent.appendChild(box);
+}
+
 function showKnowledgeProposals(parent, proposals, accessToken){
   if(!Array.isArray(proposals)||!proposals.length) return;
   const box=document.createElement("div");
@@ -1802,6 +1831,7 @@ async function sendMessage(textFromMic){
     addFeedbackControls(typingBubble.parentElement,text,answer);
     showMemoryProposals(typingBubble.parentElement,data.memoryProposals,accessToken);
     showKnowledgeProposals(typingBubble.parentElement,data.knowledgeProposals,accessToken);
+    showKnowledgeConflicts(typingBubble.parentElement,data.knowledgeConflicts);
 
     conversationHistory.push(
       {role:"user",text:text},
