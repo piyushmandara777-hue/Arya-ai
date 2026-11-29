@@ -9,75 +9,6 @@
 <meta name="theme-color" content="#080f1e">
 <title>ARYA AI | Personal Assistant</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
-/* TEMPORARY KNOWLEDGE STORE API TEST */
-function openKnowledgeTest(){
- const panel=document.getElementById("knowledgeTestOverlay");
- if(panel) panel.classList.add("open");
- loadKnowledgeTest();
-}
-function closeKnowledgeTest(){
- const panel=document.getElementById("knowledgeTestOverlay");
- if(panel) panel.classList.remove("open");
-}
-async function knowledgeApi(path, options={}){
- const {data,error}=await supabaseClient.auth.getSession();
- if(error || !data.session) throw new Error("Please sign in again.");
- const response=await fetch("https://arya-backend-2.onrender.com"+path,{
-  ...options,
-  headers:{
-   "Content-Type":"application/json",
-   "Authorization":"Bearer "+data.session.access_token,
-   ...(options.headers||{})
-  }
- });
- const result=await response.json().catch(()=>({error:"Invalid server response"}));
- if(!response.ok) throw new Error(result.error||"Knowledge API request failed.");
- return result;
-}
-function setKnowledgeTestStatus(message){
- const el=document.getElementById("knowledgeTestStatus");
- if(el) el.textContent=message;
-}
-async function saveKnowledgeTest(){
- const topic=document.getElementById("knowledgeTopic").value.trim();
- const content=document.getElementById("knowledgeContent").value.trim();
- if(!topic||!content){setKnowledgeTestStatus("Topic aur content dono bhariye.");return;}
- setKnowledgeTestStatus("Saving...");
- try{
-  const result=await knowledgeApi("/knowledge",{method:"POST",body:JSON.stringify({topic,content})});
-  setKnowledgeTestStatus(result.duplicate?"Already saved: duplicate detected.":"SUCCESS: Knowledge saved to your account.");
-  await loadKnowledgeTest();
- }catch(error){setKnowledgeTestStatus("ERROR: "+error.message);}
-}
-async function loadKnowledgeTest(){
- const list=document.getElementById("knowledgeTestList");
- if(!list)return;
- list.textContent="Loading...";
- try{
-  const result=await knowledgeApi("/knowledge");
-  list.replaceChildren();
-  const entries=Array.isArray(result.knowledge)?result.knowledge:[];
-  if(!entries.length){list.textContent="No knowledge entries saved yet.";return;}
-  entries.forEach(entry=>{
-   const card=document.createElement("div");card.className="knowledge-test-item";
-   const title=document.createElement("strong");title.textContent=entry.topic||"Untitled";
-   const body=document.createElement("div");body.textContent=entry.content||"";
-   const del=document.createElement("button");del.textContent="Delete test entry";
-   del.addEventListener("click",()=>deleteKnowledgeTest(entry.id));
-   card.append(title,body,del);list.appendChild(card);
-  });
-  const status=document.getElementById("knowledgeTestStatus");
-  if(status && !status.textContent.startsWith("SUCCESS") && !status.textContent.startsWith("Already saved"))
-   setKnowledgeTestStatus("Loaded "+entries.length+" knowledge entr"+(entries.length===1?"y.":"ies."));
- }catch(error){list.textContent="Could not load entries.";setKnowledgeTestStatus("ERROR: "+error.message);}
-}
-async function deleteKnowledgeTest(id){
- if(!id)return;
- setKnowledgeTestStatus("Deleting...");
- try{await knowledgeApi("/knowledge/"+encodeURIComponent(id),{method:"DELETE"});setKnowledgeTestStatus("SUCCESS: Entry deleted.");await loadKnowledgeTest();}
- catch(error){setKnowledgeTestStatus("ERROR: "+error.message);}
-}
-
 </script>
 <style>
 *{box-sizing:border-box}
@@ -2337,6 +2268,75 @@ window.supabaseClient.auth.onAuthStateChange((event, session) => {
     freshChatStartedForSession = false;
   }
 });
+
+/* TEMPORARY KNOWLEDGE STORE API TEST */
+function openKnowledgeTest(){
+ const panel=document.getElementById("knowledgeTestOverlay");
+ if(panel) panel.classList.add("open");
+ loadKnowledgeTest();
+}
+function closeKnowledgeTest(){
+ const panel=document.getElementById("knowledgeTestOverlay");
+ if(panel) panel.classList.remove("open");
+}
+async function knowledgeApi(path, options={}){
+ const {data,error}=await supabaseClient.auth.getSession();
+ if(error || !data.session) throw new Error("Please sign in again.");
+ const response=await fetch("https://arya-backend-2.onrender.com"+path,{
+  ...options,
+  headers:{
+   "Content-Type":"application/json",
+   "Authorization":"Bearer "+data.session.access_token,
+   ...(options.headers||{})
+  }
+ });
+ const result=await response.json().catch(()=>({error:"Invalid server response"}));
+ if(!response.ok) throw new Error(result.error||"Knowledge API request failed.");
+ return result;
+}
+function setKnowledgeTestStatus(message){
+ const el=document.getElementById("knowledgeTestStatus");
+ if(el) el.textContent=message;
+}
+async function saveKnowledgeTest(){
+ const topic=document.getElementById("knowledgeTopic").value.trim();
+ const content=document.getElementById("knowledgeContent").value.trim();
+ if(!topic||!content){setKnowledgeTestStatus("Topic aur content dono bhariye.");return;}
+ setKnowledgeTestStatus("Saving...");
+ try{
+  const result=await knowledgeApi("/knowledge",{method:"POST",body:JSON.stringify({topic,content})});
+  setKnowledgeTestStatus(result.duplicate?"Already saved: duplicate detected.":"SUCCESS: Knowledge saved to your account.");
+  await loadKnowledgeTest();
+ }catch(error){setKnowledgeTestStatus("ERROR: "+error.message);}
+}
+async function loadKnowledgeTest(){
+ const list=document.getElementById("knowledgeTestList");
+ if(!list)return;
+ list.textContent="Loading...";
+ try{
+  const result=await knowledgeApi("/knowledge");
+  list.replaceChildren();
+  const entries=Array.isArray(result.knowledge)?result.knowledge:[];
+  if(!entries.length){list.textContent="No knowledge entries saved yet.";return;}
+  entries.forEach(entry=>{
+   const card=document.createElement("div");card.className="knowledge-test-item";
+   const title=document.createElement("strong");title.textContent=entry.topic||"Untitled";
+   const body=document.createElement("div");body.textContent=entry.content||"";
+   const del=document.createElement("button");del.textContent="Delete test entry";
+   del.addEventListener("click",()=>deleteKnowledgeTest(entry.id));
+   card.append(title,body,del);list.appendChild(card);
+  });
+  const status=document.getElementById("knowledgeTestStatus");
+  if(status && !status.textContent.startsWith("SUCCESS") && !status.textContent.startsWith("Already saved"))
+   setKnowledgeTestStatus("Loaded "+entries.length+" knowledge entr"+(entries.length===1?"y.":"ies."));
+ }catch(error){list.textContent="Could not load entries.";setKnowledgeTestStatus("ERROR: "+error.message);}
+}
+async function deleteKnowledgeTest(id){
+ if(!id)return;
+ setKnowledgeTestStatus("Deleting...");
+ try{await knowledgeApi("/knowledge/"+encodeURIComponent(id),{method:"DELETE"});setKnowledgeTestStatus("SUCCESS: Entry deleted.");await loadKnowledgeTest();}
+ catch(error){setKnowledgeTestStatus("ERROR: "+error.message);}
+}
 
 </script>
 </body>
