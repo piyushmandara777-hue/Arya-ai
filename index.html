@@ -2428,7 +2428,7 @@ async function knowledgeApi(path, options={}){
   }
  });
  const result=await response.json().catch(()=>({error:"Invalid server response"}));
- if(!response.ok) throw new Error(result.error||"Knowledge API request failed.");
+ if(!response.ok){const diagnostic=result.diagnostic;const detail=diagnostic?(" | DB: "+(diagnostic.code||"no code")+" | "+(diagnostic.message||"no message")+(diagnostic.hint?" | Hint: "+diagnostic.hint:"")):"";throw new Error((result.error||"Knowledge API request failed.")+detail);}
  return result;
 }
 function setKnowledgeTestStatus(message){
