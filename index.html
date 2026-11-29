@@ -2590,7 +2590,7 @@ async function archiveKnowledgeTest(id){
   await loadKnowledgeArchive();
  }catch(error){setKnowledgeTestStatus("ERROR: "+error.message);}
 }
-async async function loadKnowledgeHistory(knowledgeId,card){
+async function loadKnowledgeHistory(knowledgeId,card){
  const oldPanel=card.querySelector(".knowledge-history-panel");
  if(oldPanel){oldPanel.remove();return;}
  const panel=document.createElement("div");panel.className="knowledge-history-panel";
