@@ -776,6 +776,9 @@ color:#17283c;
 .knowledge-test-item{border:1px solid #dce9f3;border-radius:10px;padding:10px;font-size:12px;color:#304b63;overflow-wrap:anywhere}
 .knowledge-test-item strong{display:block;color:#176da8;margin-bottom:4px}
 .knowledge-test-item button{margin-top:7px}
+.knowledge-update-editor{display:flex;flex-direction:column;gap:7px;margin-top:10px;padding:10px;border:1px solid #b9d9ef;border-radius:9px;background:#f5faff}
+.knowledge-update-editor input,.knowledge-update-editor textarea{width:100%;border:1px solid #c9dced;border-radius:8px;padding:9px;font:inherit;color:#304b63;background:#fff;box-sizing:border-box}
+.knowledge-update-editor textarea{resize:vertical}
 .knowledge-test-close{float:right;border:0;background:transparent;color:#718398;font-size:23px}
 
 </style>
@@ -911,6 +914,7 @@ color:#17283c;
   <div id="knowledgeTestStatus" class="knowledge-test-status">Ready. Save a test entry.</div>
   <div id="knowledgeCleanupReport" class="knowledge-test-list"></div>
   <div id="knowledgeArchiveList" class="knowledge-test-list"></div>
+  <div id="knowledgeUpdateProposalList" class="knowledge-test-list"></div>
   <div id="knowledgeTestList" class="knowledge-test-list"></div>
  </section>
 </div>
@@ -2406,6 +2410,7 @@ function openKnowledgeTest(){
  const panel=document.getElementById("knowledgeTestOverlay");
  if(panel) panel.classList.add("open");
  loadKnowledgeTest();
+ loadKnowledgeUpdateProposals();
 }
 function closeKnowledgeTest(){
  const panel=document.getElementById("knowledgeTestOverlay");
@@ -2469,12 +2474,64 @@ async function loadKnowledgeTest(){
    if(score && Array.isArray(score.reasons)) quality.title=score.reasons.join(" ");
    const del=document.createElement("button");del.textContent="Delete test entry";
    del.addEventListener("click",()=>deleteKnowledgeTest(entry.id));
-   card.append(title,body,quality,del);list.appendChild(card);
+   const updateToggle=document.createElement("button");updateToggle.textContent="Suggest update";
+   updateToggle.addEventListener("click",()=>showKnowledgeUpdateEditor(card,entry));
+   card.append(title,body,quality,updateToggle,del);list.appendChild(card);
   });
   const status=document.getElementById("knowledgeTestStatus");
   if(status && !status.textContent.startsWith("SUCCESS") && !status.textContent.startsWith("Already saved"))
    setKnowledgeTestStatus("Loaded "+entries.length+" knowledge entr"+(entries.length===1?"y.":"ies."));
  }catch(error){list.textContent="Could not load entries.";setKnowledgeTestStatus("ERROR: "+error.message);}
+}
+function showKnowledgeUpdateEditor(card,entry){
+ const existing=card.querySelector(".knowledge-update-editor");
+ if(existing){existing.remove();return;}
+ const editor=document.createElement("div");editor.className="knowledge-update-editor";
+ const topic=document.createElement("input");topic.maxLength=120;topic.value=entry.topic||"";topic.placeholder="Proposed topic";
+ const content=document.createElement("textarea");content.maxLength=4000;content.rows=5;content.value=entry.content||"";content.placeholder="Proposed improved knowledge";
+ const save=document.createElement("button");save.textContent="Submit update proposal";
+ const cancel=document.createElement("button");cancel.textContent="Cancel";
+ const status=document.createElement("div");status.className="knowledge-test-status";
+ save.addEventListener("click",async()=>{
+  if(!topic.value.trim()||content.value.trim().length<20){status.textContent="Topic aur content (minimum 20 characters) bhariye.";return;}
+  save.disabled=true;save.textContent="Submitting...";
+  try{
+   const result=await knowledgeApi("/knowledge/"+encodeURIComponent(entry.id)+"/update-proposals",{method:"POST",body:JSON.stringify({topic:topic.value.trim(),content:content.value.trim()})});
+   status.textContent=result.message||"Proposal submitted for review.";
+   await loadKnowledgeUpdateProposals();
+  }catch(error){status.textContent="ERROR: "+error.message;save.disabled=false;save.textContent="Submit update proposal";}
+ });
+ cancel.addEventListener("click",()=>editor.remove());
+ editor.append(topic,content,save,cancel,status);card.appendChild(editor);
+}
+async function loadKnowledgeUpdateProposals(){
+ const box=document.getElementById("knowledgeUpdateProposalList");if(!box)return;
+ box.textContent="Loading update proposals...";
+ try{
+  const result=await knowledgeApi("/knowledge/update-proposals");
+  const proposals=result.proposals||[];box.replaceChildren();
+  const heading=document.createElement("strong");heading.textContent="Pending knowledge updates ("+proposals.length+")";box.appendChild(heading);
+  if(!proposals.length){const empty=document.createElement("div");empty.textContent="No pending update proposals.";box.appendChild(empty);return;}
+  proposals.forEach(proposal=>{
+   const card=document.createElement("div");card.className="knowledge-test-item";
+   const title=document.createElement("strong");title.textContent="Proposed update: "+proposal.proposed_topic;
+   const before=document.createElement("div");before.textContent="CURRENT: "+proposal.original_topic+" — "+proposal.original_content;
+   const after=document.createElement("div");after.textContent="PROPOSED: "+proposal.proposed_topic+" — "+proposal.proposed_content;
+   const approve=document.createElement("button");approve.textContent="Approve update";
+   const reject=document.createElement("button");reject.textContent="Reject";
+   const status=document.createElement("div");status.className="knowledge-test-status";
+   const review=async decision=>{
+    approve.disabled=true;reject.disabled=true;status.textContent="Reviewing...";
+    try{
+     const res=await knowledgeApi("/knowledge/update-proposals/"+encodeURIComponent(proposal.id)+"/review",{method:"POST",body:JSON.stringify({decision})});
+     status.textContent=res.message||"Review completed.";
+     await loadKnowledgeUpdateProposals();await loadKnowledgeTest();await loadKnowledgeArchive();
+    }catch(error){status.textContent="ERROR: "+error.message;approve.disabled=false;reject.disabled=false;}
+   };
+   approve.addEventListener("click",()=>review("approved"));reject.addEventListener("click",()=>review("rejected"));
+   card.append(title,before,after,approve,reject,status);box.appendChild(card);
+  });
+ }catch(error){box.textContent="Update proposals unavailable: "+error.message;}
 }
 async function scanKnowledgeCleanup(){
  const reportBox=document.getElementById("knowledgeCleanupReport");
