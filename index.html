@@ -1929,24 +1929,8 @@ function clearChat(){
  setStatus("New session ready.");
 }
 
-/* New chat */
-function newChat(){
-
- // पहले पुरानी चैट सुरक्षित करो
- saveHistory();
-
- // नई चैट बनाओ
- const newRecord = createChatRecord([]);
- chats.unshift(newRecord);
- activeChatId = newRecord.id;
- saveCloudChat(newRecord);
-
- // नई चैट शुरू करो
- conversationHistory = [];
- saveChats();
-renderHistoryList();
+function showChatWelcome(){
  chat.innerHTML = "";
-
  const welcome = document.createElement("div");
  welcome.className = "welcome";
  welcome.id = "welcome";
@@ -1955,8 +1939,52 @@ renderHistoryList();
   Your personal AI assistant.<br>
   आप हिंदी या English में बात कर सकते हैं।
  `;
-
  chat.appendChild(welcome);
+}
+
+function renderChatMessages(messages){
+ chat.innerHTML = "";
+ const items = Array.isArray(messages) ? messages : [];
+ items.forEach(item => {
+  if(item.role === "user") addMessage(item.text,"user");
+  else if(item.role === "model") addMessage(item.text,"bot");
+ });
+ if(items.length === 0) showChatWelcome();
+}
+
+/* New chat */
+function newChat(){
+
+ // पहले पुरानी चैट सुरक्षित करो
+ saveHistory();
+
+ // अगर मौजूदा चैट खाली है, तो उसी को दोबारा इस्तेमाल करो।
+ const currentChat = chats.find(item => item.id === activeChatId);
+ const hasUserMessage = currentChat &&
+  Array.isArray(currentChat.messages) &&
+  currentChat.messages.some(item => item.role === "user");
+
+ if(currentChat && !hasUserMessage){
+  conversationHistory = Array.isArray(currentChat.messages)
+   ? currentChat.messages.slice(-30)
+   : [];
+  renderChatMessages(conversationHistory);
+  messageInput.value = "";
+  stopSpeaking();
+  setStatus("Blank chat is already ready.");
+  return;
+ }
+
+ // नई चैट तभी बनाओ जब पिछली चैट में user message हो।
+ const newRecord = createChatRecord([]);
+ chats.unshift(newRecord);
+ activeChatId = newRecord.id;
+ conversationHistory = [];
+ saveChats();
+ renderHistoryList();
+ saveCloudChat(newRecord);
+
+ renderChatMessages([]);
  messageInput.value = "";
  stopSpeaking();
  setStatus("New session ready.");
@@ -2151,16 +2179,7 @@ function openChat(chatId){
   ? selectedChat.messages.slice(-30)
   : [];
 
- chat.innerHTML = "";
-
- conversationHistory.forEach(item => {
-  if(item.role === "user"){
-   addMessage(item.text,"user");
-  }
-  else if(item.role === "model"){
-   addMessage(item.text,"bot");
-  }
- });
+ renderChatMessages(conversationHistory);
 
  saveChats();
  renderHistoryList();
@@ -2309,7 +2328,23 @@ async function startFreshChatAfterRestore() {
 
   await syncCloudChats();
 
-  // Keep previous chats in history, but open a blank chat for this session.
+  // Reuse an empty active chat. Create a fresh one only after a chat
+  // already contains at least one user message.
+  const activeChat = chats.find(item => item.id === activeChatId);
+  const hasUserMessage = activeChat &&
+   Array.isArray(activeChat.messages) &&
+   activeChat.messages.some(item => item.role === "user");
+
+  if(activeChat && !hasUserMessage){
+   conversationHistory = Array.isArray(activeChat.messages)
+    ? activeChat.messages.slice(-30)
+    : [];
+   renderChatMessages(conversationHistory);
+   saveChats();
+   renderHistoryList();
+   return;
+  }
+
   newChat();
 }
 
