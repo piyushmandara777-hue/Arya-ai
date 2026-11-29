@@ -898,9 +898,9 @@ color:#17283c;
   <h3>Knowledge Store Test</h3>
   <p>Temporary test panel. Entries are saved only to your signed-in account.</p>
   <label for="knowledgeTopic">Topic</label>
-  <input id="knowledgeTopic" maxlength="120" value="Photosynthesis" placeholder="Topic">
+  <input id="knowledgeTopic" maxlength="120" placeholder="Topic">
   <label for="knowledgeContent">Knowledge content</label>
-  <textarea id="knowledgeContent" maxlength="4000" placeholder="Enter a factual note to save...">Green plants use sunlight, water and carbon dioxide to make glucose and release oxygen.</textarea>
+  <textarea id="knowledgeContent" maxlength="4000" placeholder="Enter a factual note to save..."></textarea>
   <div class="knowledge-test-actions">
    <button onclick="saveKnowledgeTest()">Save knowledge</button>
    <button onclick="loadKnowledgeTest()">Refresh list</button>
@@ -2398,7 +2398,13 @@ async function saveKnowledgeTest(){
  setKnowledgeTestStatus("Saving...");
  try{
   const result=await knowledgeApi("/knowledge",{method:"POST",body:JSON.stringify({topic,content})});
-  setKnowledgeTestStatus(result.duplicate?"Already saved: duplicate detected.":"SUCCESS: Knowledge saved to your account.");
+  if(result.duplicate){
+   setKnowledgeTestStatus("Already saved: duplicate detected.");
+  }else{
+   document.getElementById("knowledgeTopic").value="";
+   document.getElementById("knowledgeContent").value="";
+   setKnowledgeTestStatus("SUCCESS: Knowledge saved. Form cleared for the next entry.");
+  }
   await loadKnowledgeTest();
  }catch(error){setKnowledgeTestStatus("ERROR: "+error.message);}
 }
