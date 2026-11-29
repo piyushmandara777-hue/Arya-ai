@@ -2498,9 +2498,14 @@ async function scanKnowledgeCleanup(){
    const card=document.createElement("div");card.className="knowledge-test-item";
    const title=document.createElement("strong");title.textContent=(entry.topic||"Untitled")+" — "+entry.score+"/100 ("+entry.label+")";
    const detail=document.createElement("div");detail.textContent=(entry.reasons||[]).join(" ")+" This is only a review signal, not proof that the information is wrong.";
+   const suggestionTitle=document.createElement("div");suggestionTitle.textContent="Improvement suggestions:";suggestionTitle.style.marginTop="8px";suggestionTitle.style.fontWeight="600";
+   const suggestionList=document.createElement("ul");suggestionList.style.margin="6px 0 10px";suggestionList.style.paddingLeft="22px";
+   (entry.suggestions||[]).forEach(suggestion=>{
+    const item=document.createElement("li");item.textContent=suggestion;suggestionList.appendChild(item);
+   });
    const archiveButton=document.createElement("button");archiveButton.textContent="Archive this entry";
    archiveButton.addEventListener("click",()=>archiveKnowledgeTest(entry.id));
-   card.append(title,detail,archiveButton);reportBox.appendChild(card);
+   card.append(title,detail,suggestionTitle,suggestionList,archiveButton);reportBox.appendChild(card);
   });
   if(!(report.duplicateGroups||[]).length && !(report.reviewCandidates||[]).length){
    const empty=document.createElement("div");empty.className="knowledge-test-status";empty.textContent="No exact duplicates or low-score entries found in this scan.";
