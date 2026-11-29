@@ -2627,7 +2627,7 @@ async function loadKnowledgeHistory(knowledgeId,card){
   });
  }catch(error){panel.textContent="Version history could not load: "+error.message;}
 }
-function loadKnowledgeArchive(){
+async function loadKnowledgeArchive(){
  const box=document.getElementById("knowledgeArchiveList");
  if(!box)return;
  box.textContent="Loading archived knowledge...";
