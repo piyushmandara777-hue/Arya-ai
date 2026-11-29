@@ -905,10 +905,12 @@ color:#17283c;
    <button onclick="saveKnowledgeTest()">Save knowledge</button>
    <button onclick="loadKnowledgeTest()">Refresh list</button>
    <button onclick="scanKnowledgeCleanup()">Scan for cleanup</button>
+   <button onclick="loadKnowledgeArchive()">View archive</button>
    <button onclick="closeKnowledgeTest()">Close</button>
   </div>
   <div id="knowledgeTestStatus" class="knowledge-test-status">Ready. Save a test entry.</div>
   <div id="knowledgeCleanupReport" class="knowledge-test-list"></div>
+  <div id="knowledgeArchiveList" class="knowledge-test-list"></div>
   <div id="knowledgeTestList" class="knowledge-test-list"></div>
  </section>
 </div>
@@ -2496,13 +2498,54 @@ async function scanKnowledgeCleanup(){
    const card=document.createElement("div");card.className="knowledge-test-item";
    const title=document.createElement("strong");title.textContent=(entry.topic||"Untitled")+" — "+entry.score+"/100 ("+entry.label+")";
    const detail=document.createElement("div");detail.textContent=(entry.reasons||[]).join(" ")+" This is only a review signal, not proof that the information is wrong.";
-   card.append(title,detail);reportBox.appendChild(card);
+   const archiveButton=document.createElement("button");archiveButton.textContent="Archive this entry";
+   archiveButton.addEventListener("click",()=>archiveKnowledgeTest(entry.id));
+   card.append(title,detail,archiveButton);reportBox.appendChild(card);
   });
   if(!(report.duplicateGroups||[]).length && !(report.reviewCandidates||[]).length){
    const empty=document.createElement("div");empty.className="knowledge-test-status";empty.textContent="No exact duplicates or low-score entries found in this scan.";
    reportBox.appendChild(empty);
   }
  }catch(error){reportBox.textContent="Cleanup scan failed: "+error.message;}
+}
+async function archiveKnowledgeTest(id){
+ if(!id)return;
+ if(!confirm("Archive this knowledge entry? You can restore it later from View archive."))return;
+ setKnowledgeTestStatus("Archiving...");
+ try{
+  await knowledgeApi("/knowledge/"+encodeURIComponent(id)+"/archive",{method:"POST"});
+  setKnowledgeTestStatus("SUCCESS: Entry archived and can be restored.");
+  await loadKnowledgeTest();
+  await scanKnowledgeCleanup();
+  await loadKnowledgeArchive();
+ }catch(error){setKnowledgeTestStatus("ERROR: "+error.message);}
+}
+async function loadKnowledgeArchive(){
+ const box=document.getElementById("knowledgeArchiveList");
+ if(!box)return;
+ box.textContent="Loading archived knowledge...";
+ try{
+  const result=await knowledgeApi("/knowledge/archive");
+  const entries=Array.isArray(result.archived)?result.archived:[];
+  box.replaceChildren();
+  const heading=document.createElement("strong");heading.textContent="Archived knowledge ("+entries.length+")";box.appendChild(heading);
+  if(!entries.length){const empty=document.createElement("div");empty.textContent="No archived entries.";box.appendChild(empty);return;}
+  entries.forEach(entry=>{
+   const card=document.createElement("div");card.className="knowledge-test-item";
+   const title=document.createElement("strong");title.textContent=entry.topic||"Untitled";
+   const body=document.createElement("div");body.textContent=entry.content||"";
+   const restore=document.createElement("button");restore.textContent="Restore";
+   restore.addEventListener("click",async()=>{
+    restore.disabled=true;restore.textContent="Restoring...";
+    try{
+     await knowledgeApi("/knowledge/archive/"+encodeURIComponent(entry.id)+"/restore",{method:"POST"});
+     await loadKnowledgeArchive();await loadKnowledgeTest();
+     setKnowledgeTestStatus("SUCCESS: Archived knowledge restored.");
+    }catch(error){restore.disabled=false;restore.textContent="Restore";setKnowledgeTestStatus("ERROR: "+error.message);}
+   });
+   card.append(title,body,restore);box.appendChild(card);
+  });
+ }catch(error){box.textContent="Archive could not load: "+error.message;}
 }
 async function deleteKnowledgeTest(id){
  if(!id)return;
