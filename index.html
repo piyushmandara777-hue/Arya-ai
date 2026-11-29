@@ -2456,9 +2456,16 @@ async function loadKnowledgeTest(){
    const card=document.createElement("div");card.className="knowledge-test-item";
    const title=document.createElement("strong");title.textContent=entry.topic||"Untitled";
    const body=document.createElement("div");body.textContent=entry.content||"";
+   const quality=document.createElement("div");
+   const score=entry.quality;
+   quality.textContent=score
+    ? "Quality estimate: "+score.score+"/100 ("+score.label+") · Source "+score.sourceReliability+" · Completeness "+score.completeness+" · Clarity "+score.clarity+" · Not fact-checked"
+    : "Quality score unavailable.";
+   quality.className="knowledge-quality";
+   if(score && Array.isArray(score.reasons)) quality.title=score.reasons.join(" ");
    const del=document.createElement("button");del.textContent="Delete test entry";
    del.addEventListener("click",()=>deleteKnowledgeTest(entry.id));
-   card.append(title,body,del);list.appendChild(card);
+   card.append(title,body,quality,del);list.appendChild(card);
   });
   const status=document.getElementById("knowledgeTestStatus");
   if(status && !status.textContent.startsWith("SUCCESS") && !status.textContent.startsWith("Already saved"))
