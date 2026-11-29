@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "arya-ai-v1";
+const CACHE_NAME = "arya-ai-v2";
 
 const FILES_TO_CACHE = [
   "./",
