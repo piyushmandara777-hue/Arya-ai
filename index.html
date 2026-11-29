@@ -2132,6 +2132,19 @@ signupBtn.addEventListener("click", async () => {
   }
 });
 
+// Start a fresh active chat after restoring saved chats.
+let freshChatStartedForSession = false;
+
+async function startFreshChatAfterRestore() {
+  if (freshChatStartedForSession) return;
+  freshChatStartedForSession = true;
+
+  await syncCloudChats();
+
+  // Keep previous chats in history, but open a blank chat for this session.
+  newChat();
+}
+
 // Check existing login session
 async function checkAryaLogin() {
   lockAryaApp();
@@ -2144,7 +2157,7 @@ async function checkAryaLogin() {
   }
 
   openAryaApp();
-  syncCloudChats();
+  await startFreshChatAfterRestore();
 }
 
 checkAryaLogin();
@@ -2164,18 +2177,20 @@ async function logoutArya() {
   }
 
   lockAryaApp();
+  freshChatStartedForSession = false;
   showAuthMessage("आप सफलतापूर्वक Logout हो गए।");
 }
 
 // Track login and logout changes
 window.supabaseClient.auth.onAuthStateChange((event, session) => {
-
-                                       
   if (session) {
     openAryaApp();
-    if(event==="SIGNED_IN" || event==="TOKEN_REFRESHED") syncCloudChats();
+    if (event === "SIGNED_IN") {
+      startFreshChatAfterRestore();
+    }
   } else {
     lockAryaApp();
+    freshChatStartedForSession = false;
   }
 });
 
