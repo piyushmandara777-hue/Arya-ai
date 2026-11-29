@@ -779,6 +779,12 @@ color:#17283c;
 .knowledge-update-editor{display:flex;flex-direction:column;gap:7px;margin-top:10px;padding:10px;border:1px solid #b9d9ef;border-radius:9px;background:#f5faff}
 .knowledge-update-editor input,.knowledge-update-editor textarea{width:100%;border:1px solid #c9dced;border-radius:8px;padding:9px;font:inherit;color:#304b63;background:#fff;box-sizing:border-box}
 .knowledge-update-editor textarea{resize:vertical}
+.knowledge-history-panel{display:flex;flex-direction:column;gap:8px;margin-top:10px;padding:10px;border:1px solid #b9d9ef;border-radius:9px;background:#f5faff}
+.knowledge-history-current,.knowledge-history-version{padding:8px;border:1px solid #dce9f3;border-radius:8px;background:#fff;overflow-wrap:anywhere}
+.knowledge-history-version{display:flex;flex-direction:column;gap:5px}
+.knowledge-history-version strong{color:#176da8}
+.knowledge-history-panel button{align-self:flex-start}
+
 .knowledge-test-close{float:right;border:0;background:transparent;color:#718398;font-size:23px}
 
 </style>
@@ -2476,7 +2482,9 @@ async function loadKnowledgeTest(){
    del.addEventListener("click",()=>deleteKnowledgeTest(entry.id));
    const updateToggle=document.createElement("button");updateToggle.textContent="Suggest update";
    updateToggle.addEventListener("click",()=>showKnowledgeUpdateEditor(card,entry));
-   card.append(title,body,quality,updateToggle,del);list.appendChild(card);
+   const historyToggle=document.createElement("button");historyToggle.textContent="Version history";
+   historyToggle.addEventListener("click",()=>loadKnowledgeHistory(entry.id,card));
+   card.append(title,body,quality,updateToggle,historyToggle,del);list.appendChild(card);
   });
   const status=document.getElementById("knowledgeTestStatus");
   if(status && !status.textContent.startsWith("SUCCESS") && !status.textContent.startsWith("Already saved"))
@@ -2582,7 +2590,44 @@ async function archiveKnowledgeTest(id){
   await loadKnowledgeArchive();
  }catch(error){setKnowledgeTestStatus("ERROR: "+error.message);}
 }
-async function loadKnowledgeArchive(){
+async async function loadKnowledgeHistory(knowledgeId,card){
+ const oldPanel=card.querySelector(".knowledge-history-panel");
+ if(oldPanel){oldPanel.remove();return;}
+ const panel=document.createElement("div");panel.className="knowledge-history-panel";
+ panel.textContent="Loading version history...";
+ card.appendChild(panel);
+ try{
+  const result=await knowledgeApi("/knowledge/"+encodeURIComponent(knowledgeId)+"/history");
+  panel.replaceChildren();
+  const heading=document.createElement("strong");heading.textContent="Version history ("+(result.history||[]).length+" saved version(s))";
+  panel.appendChild(heading);
+  const current=document.createElement("div");current.className="knowledge-history-current";
+  current.textContent="CURRENT: "+(result.current?.topic||"Untitled")+" — "+(result.current?.content||"");
+  panel.appendChild(current);
+  const versions=Array.isArray(result.history)?result.history:[];
+  if(!versions.length){const empty=document.createElement("div");empty.textContent="No previous versions yet. Updates approved in ARYA will be recorded here.";panel.appendChild(empty);return;}
+  versions.forEach(version=>{
+   const item=document.createElement("div");item.className="knowledge-history-version";
+   const date=document.createElement("div");
+   const parsedDate=version.archived_at?new Date(version.archived_at):null;
+   date.textContent="Saved version"+(parsedDate&&!Number.isNaN(parsedDate.getTime())?" · "+parsedDate.toLocaleString():"");
+   const title=document.createElement("strong");title.textContent=version.topic||"Untitled";
+   const body=document.createElement("div");body.textContent=version.content||"";
+   const restore=document.createElement("button");restore.textContent="Restore this version";
+   restore.addEventListener("click",async()=>{
+    if(!window.confirm("Restore this older version? The current version will first be saved to history."))return;
+    restore.disabled=true;restore.textContent="Restoring...";
+    try{
+     await knowledgeApi("/knowledge/"+encodeURIComponent(knowledgeId)+"/history/"+encodeURIComponent(version.id)+"/restore",{method:"POST"});
+     await loadKnowledgeTest();
+     setKnowledgeTestStatus("SUCCESS: Previous version restored; the replaced version was saved in history.");
+    }catch(error){restore.disabled=false;restore.textContent="Restore this version";setKnowledgeTestStatus("ERROR: "+error.message);}
+   });
+   item.append(date,title,body,restore);panel.appendChild(item);
+  });
+ }catch(error){panel.textContent="Version history could not load: "+error.message;}
+}
+function loadKnowledgeArchive(){
  const box=document.getElementById("knowledgeArchiveList");
  if(!box)return;
  box.textContent="Loading archived knowledge...";
