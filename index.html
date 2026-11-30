@@ -809,6 +809,8 @@ header,main,footer{position:relative;z-index:1}
 .voice-mode-view .voice-orb.listening{animation:aryaOrbListen 1.15s ease-in-out infinite}
 
 .brain-hologram{position:absolute;width:150px;height:130px;overflow:visible;filter:drop-shadow(0 0 7px #28baff);z-index:2}.brain-outline{fill:rgba(31,139,255,.15);stroke:#5bdcff;stroke-width:2.5;stroke-linejoin:round}.brain-lines{fill:none;stroke:#4bcaff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.9}.settings-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}.arya-brain-view .core-center{display:none}
+
+.learning-panel{max-width:600px;margin:0 auto;display:flex;flex-direction:column;gap:11px}.learning-status-card,.learning-feedback-card,.learning-result{padding:14px;border:1px solid #c8e1ff;border-radius:18px;background:rgba(255,255,255,.68);box-shadow:0 4px 12px rgba(57,111,196,.08);color:#18387e;white-space:pre-wrap;overflow-wrap:anywhere}.learning-status-card h3,.learning-feedback-card h3{margin:0 0 8px;font-size:15px;color:#173184}.learning-actions{display:grid;grid-template-columns:1fr;gap:8px}.learning-actions button{padding:12px 13px;border:1px solid #c4ddfb;border-radius:14px;background:#f4f9ff;color:#173e99;text-align:left;font-weight:600}.learning-result:empty{display:none}
 </style>
  
 
@@ -952,6 +954,18 @@ header,main,footer{position:relative;z-index:1}
  </div>
  <div id="settingsMessage" class="settings-message" hidden></div><button id="languageBtn" type="button" hidden aria-hidden="true">HI</button>
  <div id="voiceSettingsPanel" class="settings-detail" hidden><h3>Voice Settings</h3><p>Speech uses the browser's available voices.</p><button id="voiceBtn" class="settings-action active" onclick="toggleVoice()"><span>VOICE ON</span></button><button class="settings-action" onclick="stopSpeaking()">Stop Speaking</button><button class="settings-action" onclick="selectAryaVoice()">Choose available voice</button><button class="settings-action" onclick="closeSettingsDetail()">Back</button></div>
+</section>
+<section id="learningView" class="arya-overlay-view" hidden>
+ <div class="view-topbar"><button onclick="backToSettings()" class="view-back" aria-label="Back">‹</button><h2>Learning</h2><span class="view-top-spacer"></span></div>
+ <div class="learning-panel">
+  <div class="learning-status-card"><h3>Learning Engine Status</h3><div id="learningEngineStatus">Loading status…</div></div>
+  <div class="learning-feedback-card"><h3>Feedback Summary</h3><div id="learningFeedbackSummary">Loading feedback…</div></div>
+  <div class="learning-actions"><button onclick="loadLearningDashboard()">Refresh data</button><button onclick="generateLearningSuggestion()">Generate preference suggestion</button><button onclick="loadLearningProposals('memory')">Review memory proposals</button><button onclick="loadLearningProposals('knowledge')">Review knowledge proposals</button><button onclick="loadKnowledgeUpdateProposals()">Review knowledge update proposals</button></div>
+  <div id="learningSuggestionResult" class="learning-result" hidden></div>
+  <div id="learningMemoryProposalList" class="learning-result"></div>
+  <div id="learningKnowledgeProposalList" class="learning-result"></div>
+  <div id="knowledgeUpdateProposalList" class="learning-result"></div>
+ </div>
 </section>
 <section id="voiceModeView" class="arya-voice-view" hidden>
  <div class="voice-topbar"><button onclick="closeVoiceMode()" class="view-back">‹</button><div>ARYA AI</div><button class="voice-selector" onclick="selectAryaVoice()" aria-label="Voice selector">♫⌄</button></div>
@@ -2191,6 +2205,11 @@ messageInput.addEventListener("input",function(){
 updateLanguageUI();
 loadHistory();
  renderHistoryList();
+
+async function learningApi(path,method="GET",body){const token=await getAryaAccessToken();if(!token)throw new Error("Please sign in again.");const opts={method,headers:{"Authorization":"Bearer "+token}};if(body){opts.headers["Content-Type"]="application/json";opts.body=JSON.stringify(body);}const res=await fetch("https://arya-backend-2.onrender.com"+path,opts);const data=await res.json().catch(()=>({}));if(!res.ok)throw new Error(data.error||"Learning request failed.");return data;}
+async function loadLearningDashboard(){const statusBox=document.getElementById("learningEngineStatus"),feedbackBox=document.getElementById("learningFeedbackSummary");statusBox.textContent="Loading…";feedbackBox.textContent="Loading…";try{const [status,summary]=await Promise.all([learningApi("/learning/engine/status"),learningApi("/learning/summary")]);const e=status.engine||{};statusBox.textContent="Stage: "+(e.stage||"Not reported")+" · Version: "+(e.version||"—")+" · Active: "+(e.active?"Yes":"No")+" · Automatic writes: "+(e.automaticWritesEnabled?"Enabled":"Disabled")+" · Approval required: "+(e.knowledgeApprovalRequired?"Yes":"No");feedbackBox.textContent="Feedback sampled: "+(summary.sampled_feedback??0)+" · Helpful: "+(summary.helpful??0)+" · Not helpful: "+(summary.not_helpful??0);if(summary.notes&&summary.notes.length){const notes=summary.notes.map(n=>n.rating+": "+n.note).join("\\n");feedbackBox.textContent+="\\nRecent notes: "+notes;}}catch(err){statusBox.textContent="Could not load status: "+err.message;feedbackBox.textContent="Could not load feedback summary.";}}
+async function loadLearningProposals(type){const box=document.getElementById(type==="memory"?"learningMemoryProposalList":"learningKnowledgeProposalList");box.textContent="Loading pending "+type+" proposals…";box.replaceChildren();try{const token=await getAryaAccessToken();if(!token)throw new Error("Please sign in again.");const path=type==="memory"?"/memory/proposals":"/knowledge/proposals";const res=await fetch("https://arya-backend-2.onrender.com"+path,{headers:{"Authorization":"Bearer "+token}});const data=await res.json();if(!res.ok)throw new Error(data.error||"Proposal list failed.");const arr=data.proposals||[];if(!arr.length){box.textContent="No pending "+type+" proposals.";return;}if(type==="memory")showMemoryProposals(box,arr,token);else showKnowledgeProposals(box,arr,token);}catch(err){box.textContent="Could not load proposals: "+err.message;}}
+async function generateLearningSuggestion(){const box=document.getElementById("learningSuggestionResult");box.hidden=false;box.textContent="Checking repeated feedback…";try{const result=await learningApi("/learning/suggestions","POST",{});if(result.proposal){box.textContent="Preference proposal: "+result.proposal.memory_key+" — "+result.proposal.memory_value+" (pending review; not automatically saved).";}else{box.textContent=result.reason||"No preference suggestion was generated yet.";}}catch(err){box.textContent="Could not create suggestion: "+err.message;}}
 // Approved redesign screen navigation
 function openChatHistory(){document.getElementById("settingsView").hidden=true;toggleSidebar();}
 
@@ -2203,7 +2222,7 @@ function closeBrain(){document.getElementById("brainView").hidden=true;document.
 function openVoiceSettings(){document.getElementById("settingsMessage").hidden=true;document.getElementById("voiceSettingsPanel").hidden=false;}
 function closeSettingsDetail(){document.getElementById("voiceSettingsPanel").hidden=true;document.getElementById("settingsMessage").hidden=true;}
 function selectAryaVoice(){if(!window.speechSynthesis){showSettingsInfo("Voice Settings","Speech output is not supported in this browser.");return;}const vs=window.speechSynthesis.getVoices();if(!vs.length){showSettingsInfo("Voice Settings","No browser voices are available yet. Try again after the page loads.");return;}const choices=vs.map((v,i)=>(i+1)+". "+v.name+" ("+v.lang+")").join(String.fromCharCode(10));const choice=prompt("Available voices:"+String.fromCharCode(10)+choices+String.fromCharCode(10)+String.fromCharCode(10)+"Enter voice number to preview:","1");if(!choice)return;const n=Number(choice)-1;if(!Number.isInteger(n)||n<0||n>=vs.length){alert("Invalid voice selection.");return;}window.speechSynthesis.cancel();const chosen=vs[n];localStorage.setItem(ARYA_VOICE_NAME_KEY,chosen.name);localStorage.setItem(ARYA_VOICE_LANG_KEY,chosen.lang);const u=new SpeechSynthesisUtterance("Hello, I am ARYA.");u.voice=chosen;u.lang=chosen.lang;window.speechSynthesis.speak(u);}
-function showLearningSettings(){showSettingsInfo("Learning","Existing feedback and learning functions remain preserved. The detailed Learning screen will be connected in the next implementation step.");}
+function showLearningSettings(){document.getElementById("settingsView").hidden=true;document.getElementById("learningView").hidden=false;loadLearningDashboard();}
 function showAppearanceSettings(){showSettingsInfo("Appearance","This approved redesign currently uses the Ice Blue theme. Theme controls can be added in a later step.");}
 function showAboutArya(){showSettingsInfo("About ARYA","ARYA AI — personal assistant. Approved UI redesign is in progress.");}
 function showSettingsInfo(title,message){const m=document.getElementById("settingsInfoModal");document.getElementById("settingsInfoTitle").textContent=title;document.getElementById("settingsInfoText").textContent=message;m.hidden=false;}
