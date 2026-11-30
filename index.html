@@ -11,6 +11,8 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
 
 // Approved redesign screen navigation
+function openChatHistory(){document.getElementById("settingsView").hidden=true;toggleSidebar();}
+
 function openSettings(){document.getElementById("settingsView").hidden=false;document.getElementById("settingsMessage").hidden=true;document.getElementById("voiceSettingsPanel").hidden=true;}
 function backToChat(){document.getElementById("settingsView").hidden=true;document.getElementById("voiceModeView").hidden=true;document.getElementById("brainView").hidden=true;}
 function openVoiceMode(){document.getElementById("voiceModeView").hidden=false;document.getElementById("voiceModeStatus").textContent=isListening?"Listening…":"Ready to listen";}
@@ -19,7 +21,7 @@ function openBrain(){document.getElementById("settingsView").hidden=true;documen
 function closeBrain(){document.getElementById("brainView").hidden=true;document.getElementById("settingsView").hidden=false;}
 function openVoiceSettings(){document.getElementById("settingsMessage").hidden=true;document.getElementById("voiceSettingsPanel").hidden=false;}
 function closeSettingsDetail(){document.getElementById("voiceSettingsPanel").hidden=true;document.getElementById("settingsMessage").hidden=true;}
-function selectAryaVoice(){if(!window.speechSynthesis){showSettingsInfo("Voice Settings","Speech output is not supported in this browser.");return;}const vs=window.speechSynthesis.getVoices();if(!vs.length){showSettingsInfo("Voice Settings","No browser voices are available yet. Try again after the page loads.");return;}const choices=vs.map((v,i)=>(i+1)+". "+v.name+" ("+v.lang+")").join(String.fromCharCode(10));const choice=prompt("Available voices:"+String.fromCharCode(10)+choices+String.fromCharCode(10)+String.fromCharCode(10)+"Enter voice number to preview:","1");if(!choice)return;const n=Number(choice)-1;if(!Number.isInteger(n)||n<0||n>=vs.length){alert("Invalid voice selection.");return;}window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance("Hello, I am ARYA.");u.voice=vs[n];window.speechSynthesis.speak(u);}
+function selectAryaVoice(){if(!window.speechSynthesis){showSettingsInfo("Voice Settings","Speech output is not supported in this browser.");return;}const vs=window.speechSynthesis.getVoices();if(!vs.length){showSettingsInfo("Voice Settings","No browser voices are available yet. Try again after the page loads.");return;}const choices=vs.map((v,i)=>(i+1)+". "+v.name+" ("+v.lang+")").join(String.fromCharCode(10));const choice=prompt("Available voices:"+String.fromCharCode(10)+choices+String.fromCharCode(10)+String.fromCharCode(10)+"Enter voice number to preview:","1");if(!choice)return;const n=Number(choice)-1;if(!Number.isInteger(n)||n<0||n>=vs.length){alert("Invalid voice selection.");return;}window.speechSynthesis.cancel();const chosen=vs[n];localStorage.setItem(ARYA_VOICE_NAME_KEY,chosen.name);localStorage.setItem(ARYA_VOICE_LANG_KEY,chosen.lang);const u=new SpeechSynthesisUtterance("Hello, I am ARYA.");u.voice=chosen;u.lang=chosen.lang;window.speechSynthesis.speak(u);}
 function showLearningSettings(){showSettingsInfo("Learning","Existing feedback and learning functions remain preserved. The detailed Learning screen will be connected in the next implementation step.");}
 function showAppearanceSettings(){showSettingsInfo("Appearance","This approved redesign currently uses the Ice Blue theme. Theme controls can be added in a later step.");}
 function showAboutArya(){showSettingsInfo("About ARYA","ARYA AI — personal assistant. Approved UI redesign is in progress.");}
@@ -898,7 +900,7 @@ header,main,footer{position:relative;z-index:1}
     + New Chat
   </button>
   <button class="sidebar-new-chat" onclick="openKnowledgeTest()">
-    Knowledge Store Test
+    Knowledge Management
   </button>
 
   <input id="historySearch" type="text"
@@ -914,7 +916,7 @@ header,main,footer{position:relative;z-index:1}
  <section class="knowledge-test-box" role="dialog" aria-modal="true" aria-label="Knowledge Store test">
   <button class="knowledge-test-close" onclick="closeKnowledgeTest()" aria-label="Close">×</button>
   <h3>Knowledge Store Test</h3>
-  <p>Temporary test panel. Entries are saved only to your signed-in account.</p>
+  <p>Manage saved knowledge, updates, proposals, cleanup and archive for your signed-in account.</p>
   <label for="knowledgeTopic">Topic</label>
   <input id="knowledgeTopic" maxlength="120" placeholder="Topic">
   <label for="knowledgeContent">Knowledge content</label>
@@ -926,7 +928,7 @@ header,main,footer{position:relative;z-index:1}
    <button onclick="loadKnowledgeArchive()">View archive</button>
    <button onclick="closeKnowledgeTest()">Close</button>
   </div>
-  <div id="knowledgeTestStatus" class="knowledge-test-status">Ready. Save a test entry.</div>
+  <div id="knowledgeTestStatus" class="knowledge-test-status">Ready. Add or manage saved knowledge.</div>
   <div id="knowledgeCleanupReport" class="knowledge-test-list"></div>
   <div id="knowledgeArchiveList" class="knowledge-test-list"></div>
   <div id="knowledgeUpdateProposalList" class="knowledge-test-list"></div>
@@ -957,7 +959,8 @@ header,main,footer{position:relative;z-index:1}
   <button class="settings-card" onclick="manageMemory()"><span class="settings-icon">▤</span><span><strong>Memory</strong><small>Manage saved memories</small></span><b>›</b></button>
   <button class="settings-card" onclick="showLearningSettings()"><span class="settings-icon">▣</span><span><strong>Learning</strong><small>Feedback and learning</small></span><b>›</b></button>
   <button class="settings-card" onclick="openKnowledgeTest()"><span class="settings-icon">▦</span><span><strong>Knowledge Management</strong><small>Saved knowledge and archive</small></span><b>›</b></button>
-  <button class="settings-card" onclick="toggleSidebar()"><span class="settings-icon">☰</span><span><strong>Chat &amp; History</strong><small>History, search and actions</small></span><b>›</b></button>
+  <button class="settings-card" onclick="openChatHistory()"><span class="settings-icon">☰</span><span><strong>Chat &amp; History</strong><small>History, search and actions</small></span><b>›</b></button>
+  <button class="settings-card" onclick="clearChat()"><span class="settings-icon">⌫</span><span><strong>Clear Chat</strong><small>Clear the current conversation</small></span><b>›</b></button>
   <button class="settings-card" onclick="showAppearanceSettings()"><span class="settings-icon">◉</span><span><strong>Appearance</strong><small>Customize theme</small></span><b>›</b></button>
   <button class="settings-card" onclick="logoutArya()"><span class="settings-icon">♙</span><span><strong>Account</strong><small>Account and sign out</small></span><b>›</b></button>
   <button class="settings-card" onclick="showAboutArya()"><span class="settings-icon">ⓘ</span><span><strong>About ARYA</strong><small>App information</small></span><b>›</b></button>
@@ -999,6 +1002,9 @@ const supabaseClient = window.supabaseClient;
 
 const HISTORY_KEY = "arya_chat_history_v1";
 const MEMORY_KEY = "arya_memory_v1";
+const ARYA_VOICE_NAME_KEY = "arya_voice_name_v1";
+const ARYA_VOICE_LANG_KEY = "arya_voice_lang_v1";
+
 let voiceEnabled = true;
 let currentLanguage = "hi-IN";
 let recognition = null;
@@ -1523,11 +1529,14 @@ function speak(text){
  speech.pitch = 1.02;
 
  const voices = window.speechSynthesis.getVoices();
+ const savedName = localStorage.getItem(ARYA_VOICE_NAME_KEY);
+ const savedLang = localStorage.getItem(ARYA_VOICE_LANG_KEY);
+ const savedVoice = savedName ? voices.find(v => v.name === savedName && (!savedLang || v.lang === savedLang)) : null;
  const matching = voices.filter(v =>
   v.lang && v.lang.toLowerCase().startsWith(speech.lang.slice(0,2))
  );
-
- if(matching.length) speech.voice = matching[0];
+ if(savedVoice) speech.voice = savedVoice;
+ else if(matching.length) speech.voice = matching[0];
 
  speech.onstart = () => { core.classList.add("orb-speaking"); const orb=document.getElementById("voiceOrb"); if(orb){orb.classList.add("speaking");document.getElementById("voiceModeStatus").textContent="ARYA is speaking…";} };
  speech.onend = () => { core.classList.remove("orb-speaking"); const orb=document.getElementById("voiceOrb"); if(orb){orb.classList.remove("speaking");document.getElementById("voiceModeStatus").textContent="Ready to listen";} };
