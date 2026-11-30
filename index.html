@@ -811,6 +811,9 @@ header,main,footer{position:relative;z-index:1}
 .brain-hologram{position:absolute;width:150px;height:130px;overflow:visible;filter:drop-shadow(0 0 7px #28baff);z-index:2}.brain-outline{fill:rgba(31,139,255,.15);stroke:#5bdcff;stroke-width:2.5;stroke-linejoin:round}.brain-lines{fill:none;stroke:#4bcaff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;opacity:.9}.settings-icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}.arya-brain-view .core-center{display:none}
 
 .learning-panel{max-width:600px;margin:0 auto;display:flex;flex-direction:column;gap:11px}.learning-status-card,.learning-feedback-card,.learning-result{padding:14px;border:1px solid #c8e1ff;border-radius:18px;background:rgba(255,255,255,.68);box-shadow:0 4px 12px rgba(57,111,196,.08);color:#18387e;white-space:pre-wrap;overflow-wrap:anywhere}.learning-status-card h3,.learning-feedback-card h3{margin:0 0 8px;font-size:15px;color:#173184}.learning-actions{display:grid;grid-template-columns:1fr;gap:8px}.learning-actions button{padding:12px 13px;border:1px solid #c4ddfb;border-radius:14px;background:#f4f9ff;color:#173e99;text-align:left;font-weight:600}.learning-result:empty{display:none}
+
+/* Knowledge Management modal — match approved Settings surfaces */
+.knowledge-test-overlay{background:rgba(27,63,130,.22);backdrop-filter:blur(5px);padding:12px;z-index:40}.knowledge-test-box{max-width:620px;max-height:min(88dvh,760px);padding:18px;border:1px solid rgba(120,178,240,.45);border-radius:24px;background:linear-gradient(145deg,rgba(247,251,255,.97),rgba(229,242,255,.95));color:#17347f;box-shadow:0 22px 55px rgba(38,96,183,.24);backdrop-filter:blur(18px)}.knowledge-test-box h3{color:#17388d;font-size:20px;font-weight:750}.knowledge-test-box p{color:#5b74a1;line-height:1.5}.knowledge-test-box label{display:block;color:#173b91;font-weight:650;font-size:12px;margin-top:8px}.knowledge-test-box input,.knowledge-test-box textarea{border:1px solid #c7ddf8;border-radius:12px;background:rgba(255,255,255,.78);color:#16367e;padding:11px 12px}.knowledge-test-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.knowledge-test-actions button,.knowledge-test-item button{border:1px solid #c5dcf8;border-radius:13px;padding:10px;background:rgba(255,255,255,.72);color:#1745a0;font-weight:600}.knowledge-test-actions button:first-child{background:linear-gradient(135deg,#2878f3,#185ad6);color:white;border-color:transparent}.knowledge-test-status{color:#49689a;padding:8px 0}.knowledge-test-item{border:1px solid #d0e3fb;border-radius:15px;padding:12px;background:rgba(255,255,255,.7);color:#29447f}.knowledge-test-item strong{color:#173b91}.knowledge-update-editor,.knowledge-history-panel{border:1px solid #c6defa;border-radius:14px;background:#eef6ff;padding:12px}.knowledge-update-editor input,.knowledge-update-editor textarea{border:1px solid #c7ddf8;border-radius:10px;background:#fff;color:#183780;padding:10px}.knowledge-history-current,.knowledge-history-version{border:1px solid #d1e3fb;border-radius:10px;background:#fff;color:#25427e;padding:10px}.knowledge-test-close{color:#214c9d;font-size:27px}@media(max-width:520px){.knowledge-test-box{padding:14px;border-radius:20px}.knowledge-test-actions{grid-template-columns:1fr 1fr}.knowledge-test-actions button{font-size:11px;padding:9px}}
 </style>
  
 
@@ -909,8 +912,8 @@ header,main,footer{position:relative;z-index:1}
   <label for="knowledgeContent">Knowledge content</label>
   <textarea id="knowledgeContent" maxlength="4000" placeholder="Enter a factual note to save..."></textarea>
   <div class="knowledge-test-actions">
-   <button onclick="saveKnowledgeTest()">Save knowledge</button>
-   <button onclick="loadKnowledgeTest()">Refresh list</button>
+   <button onclick="saveKnowledgeTest()">Add knowledge</button>
+   <button onclick="loadKnowledgeTest()">Refresh saved knowledge</button>
    <button onclick="scanKnowledgeCleanup()">Scan for cleanup</button>
    <button onclick="loadKnowledgeArchive()">View archive</button>
    <button onclick="closeKnowledgeTest()">Close</button>
