@@ -16,7 +16,7 @@ jobs:
       - name: Checkout redesign branch
         uses: actions/checkout@v4
         with:
-          ref: ui-redesign-approved-2026-11-30
+          ref: arya-login-free-preview
 
       - name: Prepare preview bundle
         run: |
