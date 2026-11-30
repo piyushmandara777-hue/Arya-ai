@@ -2214,7 +2214,8 @@ async function generateLearningSuggestion(){const box=document.getElementById("l
 function openChatHistory(){document.getElementById("settingsView").hidden=true;toggleSidebar();}
 
 function openSettings(){document.getElementById("settingsView").hidden=false;document.getElementById("settingsMessage").hidden=true;document.getElementById("voiceSettingsPanel").hidden=true;}
-function backToChat(){document.getElementById("settingsView").hidden=true;document.getElementById("voiceModeView").hidden=true;document.getElementById("brainView").hidden=true;}
+function backToSettings(){document.getElementById("learningView").hidden=true;document.getElementById("settingsView").hidden=false;}
+function backToChat(){document.getElementById("settingsView").hidden=true;document.getElementById("learningView").hidden=true;document.getElementById("voiceModeView").hidden=true;document.getElementById("brainView").hidden=true;}
 function openVoiceMode(){document.getElementById("voiceModeView").hidden=false;document.getElementById("voiceModeStatus").textContent=isListening?"Listening…":"Ready to listen";}
 function closeVoiceMode(){document.getElementById("voiceModeView").hidden=true;stopSpeaking();}
 function openBrain(){document.getElementById("settingsView").hidden=true;document.getElementById("brainView").hidden=false;}
