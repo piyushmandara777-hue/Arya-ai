@@ -1254,6 +1254,8 @@ function toggleLanguage(){
  }
  currentLanguage = currentLanguage === "hi-IN" ? "en-IN" : "hi-IN";
  updateLanguageUI();
+ const note=document.getElementById("settingsMessage");
+ if(note){note.hidden=false;note.textContent="Microphone language set to "+(currentLanguage==="hi-IN"?"Hindi":"English")+". The current setting is reflected in the composer.";}
 }
 
 function updateLanguageUI(){
@@ -2220,7 +2222,7 @@ function openSettings(){document.getElementById("settingsView").hidden=false;doc
 function backToSettings(){document.getElementById("learningView").hidden=true;document.getElementById("settingsView").hidden=false;}
 function backToChat(){document.getElementById("settingsView").hidden=true;document.getElementById("learningView").hidden=true;document.getElementById("voiceModeView").hidden=true;document.getElementById("brainView").hidden=true;}
 function openVoiceMode(){document.getElementById("voiceModeView").hidden=false;document.getElementById("voiceModeStatus").textContent=isListening?"Listening…":"Ready to listen";}
-function closeVoiceMode(){document.getElementById("voiceModeView").hidden=true;stopSpeaking();}
+function closeVoiceMode(){document.getElementById("voiceModeView").hidden=true;if(isListening&&recognition){try{recognition.stop()}catch(e){}}stopSpeaking();}
 function openBrain(){document.getElementById("settingsView").hidden=true;document.getElementById("brainView").hidden=false;}
 function closeBrain(){document.getElementById("brainView").hidden=true;document.getElementById("settingsView").hidden=false;}
 function openVoiceSettings(){document.getElementById("settingsMessage").hidden=true;document.getElementById("voiceSettingsPanel").hidden=false;}
