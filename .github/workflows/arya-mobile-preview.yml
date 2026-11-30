@@ -22,12 +22,12 @@ jobs:
         run: |
           mkdir -p preview
           cp index.html preview/index.html
-          cat > preview/README.txt <<'EOF'
-ARYA UI REDESIGN PREVIEW
-This package is for visual preview only; it does not deploy to the live site.
-Open index.html in a browser to inspect layout.
-Some features (Supabase login, backend requests, microphone APIs) may not work from a local file due to browser security/CORS and secure-context restrictions.
-EOF
+          printf '%s\n' \
+            'ARYA UI REDESIGN PREVIEW' \
+            'This package is for visual preview only; it does not deploy to the live site.' \
+            'Open index.html in a browser to inspect layout.' \
+            'Some features (Supabase login, backend requests, microphone APIs) may not work from a local file due to browser security/CORS and secure-context restrictions.' \
+            > preview/README.txt
           zip -r arya-mobile-preview.zip preview
 
       - name: Upload preview package
