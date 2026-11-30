@@ -960,11 +960,11 @@ header,main,footer{position:relative;z-index:1}
  <div class="learning-panel">
   <div class="learning-status-card"><h3>Learning Engine Status</h3><div id="learningEngineStatus">Loading status…</div></div>
   <div class="learning-feedback-card"><h3>Feedback Summary</h3><div id="learningFeedbackSummary">Loading feedback…</div></div>
-  <div class="learning-actions"><button onclick="loadLearningDashboard()">Refresh data</button><button onclick="generateLearningSuggestion()">Generate preference suggestion</button><button onclick="loadLearningProposals('memory')">Review memory proposals</button><button onclick="loadLearningProposals('knowledge')">Review knowledge proposals</button><button onclick="loadKnowledgeUpdateProposals()">Review knowledge update proposals</button></div>
+  <div class="learning-actions"><button onclick="loadLearningDashboard()">Refresh data</button><button onclick="generateLearningSuggestion()">Generate preference suggestion</button><button onclick="loadLearningProposals('memory')">Review memory proposals</button><button onclick="loadLearningProposals('knowledge')">Review knowledge proposals</button><button onclick="loadKnowledgeUpdateProposals('learningKnowledgeUpdateProposalList')">Review knowledge update proposals</button></div>
   <div id="learningSuggestionResult" class="learning-result" hidden></div>
   <div id="learningMemoryProposalList" class="learning-result"></div>
   <div id="learningKnowledgeProposalList" class="learning-result"></div>
-  <div id="knowledgeUpdateProposalList" class="learning-result"></div>
+  <div id="learningKnowledgeUpdateProposalList" class="learning-result"></div>
  </div>
 </section>
 <section id="voiceModeView" class="arya-voice-view" hidden>
@@ -2512,8 +2512,8 @@ function showKnowledgeUpdateEditor(card,entry){
  cancel.addEventListener("click",()=>editor.remove());
  editor.append(topic,content,save,cancel,status);card.appendChild(editor);
 }
-async function loadKnowledgeUpdateProposals(){
- const box=document.getElementById("knowledgeUpdateProposalList");if(!box)return;
+async function loadKnowledgeUpdateProposals(targetId="knowledgeUpdateProposalList"){
+ const box=document.getElementById(targetId);if(!box)return;
  box.textContent="Loading update proposals...";
  try{
   const result=await knowledgeApi("/knowledge/update-proposals");
