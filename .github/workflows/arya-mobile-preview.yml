@@ -1,6 +1,9 @@
 name: ARYA Mobile Preview Package
 
 on:
+  push:
+    branches:
+      - arya-mobile-preview-package
   workflow_dispatch:
 
 permissions:
