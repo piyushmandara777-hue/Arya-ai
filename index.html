@@ -820,6 +820,9 @@ header,main,footer{position:relative;z-index:1}
 /* Small-screen and landscape refinements */
 @media(max-width:380px){.arya-main-header{padding:0 8px;gap:5px}.brand-name{font-size:15px}.header-icon-btn{width:37px;height:37px;min-width:37px}.arya-composer-footer .input-wrap{gap:4px;padding:5px}.composer-plus,.action-btn{width:34px;height:34px;min-width:34px}.arya-composer-footer textarea{font-size:14px}.composer-meta{display:none}.voice-orb{width:min(65vw,250px)}.brain-evolution{gap:2px}.evo-core{width:28px;height:28px}.evolution-stage small{font-size:8px}.brain-core-scene{height:28vh;min-height:200px}.arya-brain-view .core{width:155px;height:155px}.memory-panel{padding-bottom:10px}}
 @media(max-height:560px) and (orientation:landscape){.arya-voice-view{overflow-y:auto}.voice-orb-wrap{min-height:300px}.voice-orb{width:min(42vh,220px)}.voice-stop-btn{margin-bottom:8px}.brain-core-scene{height:200px}.arya-brain-view .core{width:150px;height:150px}.arya-brain-view .brain-evolution{margin-bottom:8px}.arya-overlay-view{padding-top:calc(6px + env(safe-area-inset-top))}}
+
+/* Voice chooser polish */
+.settings-info-content{font-size:14px;line-height:1.45;color:var(--muted,#526b9b);max-height:55vh;overflow:auto}.voice-choice-list{display:flex;flex-direction:column;gap:8px;margin-top:12px}.voice-choice{display:flex;align-items:center;gap:10px;width:100%;padding:12px;border:1px solid #c6ddfb;border-radius:14px;background:rgba(242,248,255,.9);color:#173e99;text-align:left}.voice-choice.selected{border-color:#32bfe9;box-shadow:0 0 0 2px rgba(50,191,233,.18)}.voice-choice-label{flex:1;display:flex;flex-direction:column;gap:3px}.voice-choice-label strong{font-size:14px}.voice-choice-label small{font-size:11px;color:#5973a4}.voice-choice-mark{font-size:19px;color:#1d71d8}.voice-choice-preview{padding:7px 10px;border:1px solid #c2d9fa;border-radius:10px;background:#fff;color:#1747a8;font-size:12px}
 </style>
  
 
@@ -997,7 +1000,7 @@ header,main,footer{position:relative;z-index:1}
  <div class="brain-metric-grid"><div class="brain-metric"><span>Knowledge</span><strong>Knowledge Store</strong></div><div class="brain-metric"><span>Memory</span><strong>Persistent Memory</strong></div><div class="brain-metric"><span>Learning</span><strong>Feedback Engine</strong></div><div class="brain-metric"><span>Evolution</span><strong>Capability-based</strong></div></div>
  <div class="brain-evolution"><div class="evolution-stage"><span class="evo-core early">A</span><small>Early</small></div><span>→</span><div class="evolution-stage"><span class="evo-core growing">A</span><small>Growing</small></div><span>→</span><div class="evolution-stage"><span class="evo-core advanced">A</span><small>Advanced</small></div><span>→</span><div class="evolution-stage"><span class="evo-core ultimate">A</span><small>Ultimate</small></div></div>
 </section>
-<div id="settingsInfoModal" class="settings-info-modal" hidden><div class="settings-info-box"><button onclick="closeSettingsInfo()" class="settings-info-close">×</button><h3 id="settingsInfoTitle">ARYA</h3><p id="settingsInfoText"></p></div></div>
+<div id="settingsInfoModal" class="settings-info-modal" hidden><div class="settings-info-box"><button onclick="closeSettingsInfo()" class="settings-info-close">×</button><h3 id="settingsInfoTitle">ARYA</h3><div id="settingsInfoText" class="settings-info-content"></div></div></div>
 
 <script>
 const API_URL = "https://arya-backend-2.onrender.com/chat";
@@ -2179,7 +2182,28 @@ function openBrain(){document.getElementById("settingsView").hidden=true;documen
 function closeBrain(){document.getElementById("brainView").hidden=true;document.getElementById("settingsView").hidden=false;}
 function openVoiceSettings(){document.getElementById("settingsMessage").hidden=true;document.getElementById("voiceSettingsPanel").hidden=false;}
 function closeSettingsDetail(){document.getElementById("voiceSettingsPanel").hidden=true;document.getElementById("settingsMessage").hidden=true;}
-function selectAryaVoice(){if(!window.speechSynthesis){showSettingsInfo("Voice Settings","Speech output is not supported in this browser.");return;}const vs=window.speechSynthesis.getVoices();if(!vs.length){showSettingsInfo("Voice Settings","No browser voices are available yet. Try again after the page loads.");return;}const choices=vs.map((v,i)=>(i+1)+". "+v.name+" ("+v.lang+")").join(String.fromCharCode(10));const choice=prompt("Available voices:"+String.fromCharCode(10)+choices+String.fromCharCode(10)+String.fromCharCode(10)+"Enter voice number to preview:","1");if(!choice)return;const n=Number(choice)-1;if(!Number.isInteger(n)||n<0||n>=vs.length){alert("Invalid voice selection.");return;}window.speechSynthesis.cancel();const chosen=vs[n];localStorage.setItem(ARYA_VOICE_NAME_KEY,chosen.name);localStorage.setItem(ARYA_VOICE_LANG_KEY,chosen.lang);const u=new SpeechSynthesisUtterance("Hello, I am ARYA.");u.voice=chosen;u.lang=chosen.lang;window.speechSynthesis.speak(u);}
+function selectAryaVoice(){
+ if(!window.speechSynthesis){showSettingsInfo("Voice Settings","Speech output is not supported in this browser.");return;}
+ const voices=window.speechSynthesis.getVoices();
+ if(!voices.length){showSettingsInfo("Voice Settings","No browser voices are available yet. Try again after the page loads.");return;}
+ const box=document.getElementById("settingsInfoText");box.textContent="Choose a voice available on this device. Tap Preview to hear it, or select a voice to save it.";
+ const list=document.createElement("div");list.className="voice-choice-list";
+ const savedName=localStorage.getItem(ARYA_VOICE_NAME_KEY)||"",savedLang=localStorage.getItem(ARYA_VOICE_LANG_KEY)||"";
+ voices.forEach((voice)=>{
+  const row=document.createElement("div");row.className="voice-choice"+(voice.name===savedName&&voice.lang===savedLang?" selected":"");
+  const label=document.createElement("div");label.className="voice-choice-label";
+  const name=document.createElement("strong");name.textContent=voice.name;
+  const lang=document.createElement("small");lang.textContent=voice.lang+(voice.name===savedName&&voice.lang===savedLang?" · Selected":"");
+  label.append(name,lang);
+  const preview=document.createElement("button");preview.type="button";preview.className="voice-choice-preview";preview.textContent="Preview";
+  preview.onclick=(event)=>{event.stopPropagation();window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance("Hello, I am ARYA. नमस्ते, मैं आर्या हूँ।");utterance.voice=voice;utterance.lang=voice.lang;window.speechSynthesis.speak(utterance);};
+  const mark=document.createElement("span");mark.className="voice-choice-mark";mark.textContent=(voice.name===savedName&&voice.lang===savedLang)?"✓":"›";
+  row.append(label,preview,mark);
+  row.onclick=()=>{localStorage.setItem(ARYA_VOICE_NAME_KEY,voice.name);localStorage.setItem(ARYA_VOICE_LANG_KEY,voice.lang);closeSettingsInfo();showSettingsInfo("Voice Saved",voice.name+" ("+voice.lang+") is now selected for ARYA.");};
+  list.appendChild(row);
+ });
+ box.appendChild(list);document.getElementById("settingsInfoTitle").textContent="Choose ARYA Voice";document.getElementById("settingsInfoModal").hidden=false;
+}
 function showLearningSettings(){document.getElementById("settingsView").hidden=true;document.getElementById("learningView").hidden=false;loadLearningDashboard();}
 function showAppearanceSettings(){showSettingsInfo("Appearance","This approved redesign currently uses the Ice Blue theme. Theme controls can be added in a later step.");}
 function showAboutArya(){showSettingsInfo("About ARYA","ARYA AI — personal assistant. Approved UI redesign is in progress.");}
