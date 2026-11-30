@@ -1825,6 +1825,15 @@ function startListening(autoRestart=false){
  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
  if(!SpeechRecognition){
+  if(voiceModeActive){
+   voiceModeActive=false;
+   const orb=document.getElementById("voiceOrb");
+   if(orb)orb.classList.remove("listening","speaking");
+   const status=document.getElementById("voiceModeStatus");
+   if(status)status.textContent="Voice recognition unavailable";
+   const hint=document.querySelector(".voice-mode-hint");
+   if(hint)hint.textContent="Try opening ARYA in Chrome to use Voice Mode.";
+  }
   addMessage("इस ब्राउज़र में Voice Recognition उपलब्ध नहीं है। Chrome में कोशिश करें।","bot");
   return;
  }
@@ -1853,6 +1862,15 @@ function startListening(autoRestart=false){
   console.log("Mic error:",event.error);
 
   if(event.error !== "no-speech" && event.error !== "aborted"){
+   if(voiceModeActive){
+    voiceModeActive=false;
+    const orb=document.getElementById("voiceOrb");
+    if(orb)orb.classList.remove("listening","speaking");
+    const status=document.getElementById("voiceModeStatus");
+    if(status)status.textContent="Microphone unavailable";
+    const hint=document.querySelector(".voice-mode-hint");
+    if(hint)hint.textContent="Check microphone permission and try again.";
+   }
    addMessage("आवाज़ पहचानने में समस्या हुई। HI/EN चुनकर फिर कोशिश करें।","bot");
   }
  };
