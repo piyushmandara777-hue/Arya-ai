@@ -10,22 +10,6 @@
 <title>ARYA AI | Personal Assistant</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
 
-// Approved redesign screen navigation
-function openChatHistory(){document.getElementById("settingsView").hidden=true;toggleSidebar();}
-
-function openSettings(){document.getElementById("settingsView").hidden=false;document.getElementById("settingsMessage").hidden=true;document.getElementById("voiceSettingsPanel").hidden=true;}
-function backToChat(){document.getElementById("settingsView").hidden=true;document.getElementById("voiceModeView").hidden=true;document.getElementById("brainView").hidden=true;}
-function openVoiceMode(){document.getElementById("voiceModeView").hidden=false;document.getElementById("voiceModeStatus").textContent=isListening?"Listening…":"Ready to listen";}
-function closeVoiceMode(){document.getElementById("voiceModeView").hidden=true;stopSpeaking();}
-function openBrain(){document.getElementById("settingsView").hidden=true;document.getElementById("brainView").hidden=false;}
-function closeBrain(){document.getElementById("brainView").hidden=true;document.getElementById("settingsView").hidden=false;}
-function openVoiceSettings(){document.getElementById("settingsMessage").hidden=true;document.getElementById("voiceSettingsPanel").hidden=false;}
-function closeSettingsDetail(){document.getElementById("voiceSettingsPanel").hidden=true;document.getElementById("settingsMessage").hidden=true;}
-function selectAryaVoice(){if(!window.speechSynthesis){showSettingsInfo("Voice Settings","Speech output is not supported in this browser.");return;}const vs=window.speechSynthesis.getVoices();if(!vs.length){showSettingsInfo("Voice Settings","No browser voices are available yet. Try again after the page loads.");return;}const choices=vs.map((v,i)=>(i+1)+". "+v.name+" ("+v.lang+")").join(String.fromCharCode(10));const choice=prompt("Available voices:"+String.fromCharCode(10)+choices+String.fromCharCode(10)+String.fromCharCode(10)+"Enter voice number to preview:","1");if(!choice)return;const n=Number(choice)-1;if(!Number.isInteger(n)||n<0||n>=vs.length){alert("Invalid voice selection.");return;}window.speechSynthesis.cancel();const chosen=vs[n];localStorage.setItem(ARYA_VOICE_NAME_KEY,chosen.name);localStorage.setItem(ARYA_VOICE_LANG_KEY,chosen.lang);const u=new SpeechSynthesisUtterance("Hello, I am ARYA.");u.voice=chosen;u.lang=chosen.lang;window.speechSynthesis.speak(u);}
-function showLearningSettings(){showSettingsInfo("Learning","Existing feedback and learning functions remain preserved. The detailed Learning screen will be connected in the next implementation step.");}
-function showAppearanceSettings(){showSettingsInfo("Appearance","This approved redesign currently uses the Ice Blue theme. Theme controls can be added in a later step.");}
-function showAboutArya(){showSettingsInfo("About ARYA","ARYA AI — personal assistant. Approved UI redesign is in progress.");}
-function showSettingsInfo(title,message){const m=document.getElementById("settingsInfoModal");document.getElementById("settingsInfoTitle").textContent=title;document.getElementById("settingsInfoText").textContent=message;m.hidden=false;}
 function closeSettingsInfo(){document.getElementById("settingsInfoModal").hidden=true;}
 </script>
 <style>
@@ -2638,6 +2622,23 @@ async function deleteKnowledgeTest(id){
  catch(error){setKnowledgeTestStatus("ERROR: "+error.message);}
 }
 
+// Approved redesign screen navigation
+function openChatHistory(){document.getElementById("settingsView").hidden=true;toggleSidebar();}
+
+function openSettings(){document.getElementById("settingsView").hidden=false;document.getElementById("settingsMessage").hidden=true;document.getElementById("voiceSettingsPanel").hidden=true;}
+function backToChat(){document.getElementById("settingsView").hidden=true;document.getElementById("voiceModeView").hidden=true;document.getElementById("brainView").hidden=true;}
+function openVoiceMode(){document.getElementById("voiceModeView").hidden=false;document.getElementById("voiceModeStatus").textContent=isListening?"Listening…":"Ready to listen";}
+function closeVoiceMode(){document.getElementById("voiceModeView").hidden=true;stopSpeaking();}
+function openBrain(){document.getElementById("settingsView").hidden=true;document.getElementById("brainView").hidden=false;}
+function closeBrain(){document.getElementById("brainView").hidden=true;document.getElementById("settingsView").hidden=false;}
+function openVoiceSettings(){document.getElementById("settingsMessage").hidden=true;document.getElementById("voiceSettingsPanel").hidden=false;}
+function closeSettingsDetail(){document.getElementById("voiceSettingsPanel").hidden=true;document.getElementById("settingsMessage").hidden=true;}
+function selectAryaVoice(){if(!window.speechSynthesis){showSettingsInfo("Voice Settings","Speech output is not supported in this browser.");return;}const vs=window.speechSynthesis.getVoices();if(!vs.length){showSettingsInfo("Voice Settings","No browser voices are available yet. Try again after the page loads.");return;}const choices=vs.map((v,i)=>(i+1)+". "+v.name+" ("+v.lang+")").join(String.fromCharCode(10));const choice=prompt("Available voices:"+String.fromCharCode(10)+choices+String.fromCharCode(10)+String.fromCharCode(10)+"Enter voice number to preview:","1");if(!choice)return;const n=Number(choice)-1;if(!Number.isInteger(n)||n<0||n>=vs.length){alert("Invalid voice selection.");return;}window.speechSynthesis.cancel();const chosen=vs[n];localStorage.setItem(ARYA_VOICE_NAME_KEY,chosen.name);localStorage.setItem(ARYA_VOICE_LANG_KEY,chosen.lang);const u=new SpeechSynthesisUtterance("Hello, I am ARYA.");u.voice=chosen;u.lang=chosen.lang;window.speechSynthesis.speak(u);}
+function showLearningSettings(){showSettingsInfo("Learning","Existing feedback and learning functions remain preserved. The detailed Learning screen will be connected in the next implementation step.");}
+function showAppearanceSettings(){showSettingsInfo("Appearance","This approved redesign currently uses the Ice Blue theme. Theme controls can be added in a later step.");}
+function showAboutArya(){showSettingsInfo("About ARYA","ARYA AI — personal assistant. Approved UI redesign is in progress.");}
+function showSettingsInfo(title,message){const m=document.getElementById("settingsInfoModal");document.getElementById("settingsInfoTitle").textContent=title;document.getElementById("settingsInfoText").textContent=message;m.hidden=false;}
+function closeSettingsInfo(){const m=document.getElementById("settingsInfoModal");m.hidden=true;}
 </script>
 </body>
 </html>
