@@ -2163,9 +2163,9 @@ async function generateLearningSuggestion(){const box=document.getElementById("l
 // Approved redesign screen navigation
 function openChatHistory(){document.getElementById("settingsView").hidden=true;toggleSidebar();}
 
-function openSettings(){document.getElementById("settingsView").hidden=false;document.getElementById("settingsMessage").hidden=true;document.getElementById("voiceSettingsPanel").hidden=true;}
+function openSettings(){document.getElementById("learningView").hidden=true;document.getElementById("memoryView").hidden=true;document.getElementById("brainView").hidden=true;document.getElementById("voiceModeView").hidden=true;document.getElementById("settingsView").hidden=false;document.getElementById("settingsMessage").hidden=true;document.getElementById("voiceSettingsPanel").hidden=true;}
 function backToSettings(){document.getElementById("learningView").hidden=true;document.getElementById("settingsView").hidden=false;}
-function backToChat(){document.getElementById("settingsView").hidden=true;document.getElementById("learningView").hidden=true;document.getElementById("voiceModeView").hidden=true;document.getElementById("brainView").hidden=true;}
+function backToChat(){document.getElementById("settingsView").hidden=true;document.getElementById("learningView").hidden=true;document.getElementById("memoryView").hidden=true;document.getElementById("voiceModeView").hidden=true;document.getElementById("brainView").hidden=true;document.getElementById("voiceSettingsPanel").hidden=true;}
 function openVoiceMode(){
  const view=document.getElementById("voiceModeView");view.hidden=false;voiceModeActive=true;voiceEnabled=true;
  const orb=document.getElementById("voiceOrb");if(orb)orb.classList.remove("speaking","listening");
@@ -2211,7 +2211,7 @@ function selectAryaVoice(){
 }
 function showLearningSettings(){document.getElementById("settingsView").hidden=true;document.getElementById("learningView").hidden=false;loadLearningDashboard();}
 function showAppearanceSettings(){
- const box=document.getElementById("settingsInfoText");box.textContent="Choose a theme for ARYA. Your choice is saved on this device.";
+ const box=document.getElementById("settingsInfoText");box.replaceChildren();box.textContent="Choose a theme for ARYA. Your choice is saved on this device.";
  const choices=[{id:"iceblue",name:"Ice Blue",desc:"Original bright blue glass design",preview:"linear-gradient(135deg,#f3f8ff,#b9ddff,#ffffff)"},{id:"midnight",name:"Midnight",desc:"Dark navy with cyan accents",preview:"linear-gradient(135deg,#071326,#113a75,#04c8ef)"},{id:"lavender",name:"Lavender",desc:"Soft violet and blue",preview:"linear-gradient(135deg,#f6f3ff,#d8d2ff,#e1f3ff)"}];
  const list=document.createElement("div");list.className="theme-choice-list";
  const current=localStorage.getItem("arya_theme_v1")||"iceblue";
