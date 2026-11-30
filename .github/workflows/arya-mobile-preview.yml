@@ -25,8 +25,8 @@ jobs:
           printf '%s\n' \
             'ARYA UI REDESIGN PREVIEW' \
             'This package is for visual preview only; it does not deploy to the live site.' \
-            'Open index.html in a browser to inspect layout.' \
-            'Some features (Supabase login, backend requests, microphone APIs) may not work from a local file due to browser security/CORS and secure-context restrictions.' \
+            'Open index.html?preview=1 in a browser for the login-free UI demo.' \
+            'Preview mode uses isolated local storage, demo replies, and no real account/backend/private data. Voice APIs may depend on HTTPS and browser support.' \
             > preview/README.txt
           zip -r arya-mobile-preview.zip preview
 
