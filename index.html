@@ -2226,6 +2226,7 @@ function applyAryaTheme(theme){
  const valid=["iceblue","midnight","lavender"].includes(theme)?theme:"iceblue";
  document.body.dataset.aryaTheme=valid;localStorage.setItem("arya_theme_v1",valid);
 }
+applyAryaTheme(localStorage.getItem("arya_theme_v1")||"iceblue");
 function showAboutArya(){showSettingsInfo("About ARYA","ARYA AI — personal assistant. Approved UI redesign is in progress.");}
 function showSettingsInfo(title,message){const m=document.getElementById("settingsInfoModal");document.getElementById("settingsInfoTitle").textContent=title;document.getElementById("settingsInfoText").textContent=message;m.hidden=false;}
 function closeSettingsInfo(){const m=document.getElementById("settingsInfoModal");m.hidden=true;}
