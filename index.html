@@ -2161,7 +2161,7 @@ function backToChat(){document.getElementById("settingsView").hidden=true;docume
 function openVoiceMode(){
  const view=document.getElementById("voiceModeView");view.hidden=false;voiceModeActive=true;voiceEnabled=true;
  const orb=document.getElementById("voiceOrb");if(orb)orb.classList.remove("speaking","listening");
- document.getElementById("voiceModeStatus").textContent="Listening…";restartVoiceListening();
+ document.getElementById("voiceModeStatus").textContent="Listening…";startListening(true);
 }
 function restartVoiceListening(){
  if(!voiceModeActive || isSending || isListening || (window.speechSynthesis&&window.speechSynthesis.speaking))return;
