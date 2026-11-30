@@ -1027,6 +1027,7 @@ body,body::before,body::after,.arya-main-header,.settings-card,.settings-info-bo
 <div id="settingsInfoModal" class="settings-info-modal" hidden><div class="settings-info-box"><button type="button" onclick="closeSettingsInfo()" class="settings-info-close">×</button><h3 id="settingsInfoTitle">ARYA</h3><div id="settingsInfoText" class="settings-info-content"></div></div></div>
 
 <script>
+const PREVIEW_MODE = new URLSearchParams(location.search).get("preview") === "1";
 const API_URL = "https://arya-backend-2.onrender.com/chat";
  // SUPABASE CONFIGURATION
 const SUPABASE_URL = "https://mwoikioyrzkjtyohxnxm.supabase.co";
@@ -1043,11 +1044,20 @@ window.supabaseClient = window.supabase.createClient(
 );
 
 const supabaseClient = window.supabaseClient;
+if(PREVIEW_MODE){
+ const nativeFetch=window.fetch.bind(window);
+ window.fetch=(input,init)=>{
+  const url=typeof input==="string"?input:(input&&input.url)||"";
+  if(url.includes("onrender.com")||url.includes("supabase.co")) return Promise.reject(new Error("Network is disabled in ARYA UI preview mode."));
+  return nativeFetch(input,init);
+ };
+}
 
-const HISTORY_KEY = "arya_chat_history_v1";
-const MEMORY_KEY = "arya_memory_v1";
-const ARYA_VOICE_NAME_KEY = "arya_voice_name_v1";
-const ARYA_VOICE_LANG_KEY = "arya_voice_lang_v1";
+const PREVIEW_STORAGE_PREFIX = PREVIEW_MODE ? "arya_ui_preview_v1_" : "";
+const HISTORY_KEY = PREVIEW_STORAGE_PREFIX + "arya_chat_history_v1";
+const MEMORY_KEY = PREVIEW_STORAGE_PREFIX + "arya_memory_v1";
+const ARYA_VOICE_NAME_KEY = PREVIEW_STORAGE_PREFIX + "arya_voice_name_v1";
+const ARYA_VOICE_LANG_KEY = PREVIEW_STORAGE_PREFIX + "arya_voice_lang_v1";
 
 let voiceEnabled = true;
 let currentLanguage = "hi-IN";
@@ -1071,8 +1081,8 @@ let memory = localStorage.getItem(MEMORY_KEY) || "";
 // ARYA MULTI-CHAT STORAGE
 // =================================
 
-const CHATS_KEY = "arya_all_chats_v1";
-const ACTIVE_CHAT_KEY = "arya_active_chat_v1";
+const CHATS_KEY = PREVIEW_STORAGE_PREFIX + "arya_all_chats_v1";
+const ACTIVE_CHAT_KEY = PREVIEW_STORAGE_PREFIX + "arya_active_chat_v1";
 
 let chats = [];
 let activeChatId = null;
@@ -1108,10 +1118,11 @@ function saveChats() {
 // ARYA CLOUD CHAT SYNC
 // =====================================
 const CLOUD_CHAT_API = "https://arya-backend-2.onrender.com/chats";
-const CHAT_OWNER_KEY = "arya_chat_owner_v1";
+const CHAT_OWNER_KEY = PREVIEW_STORAGE_PREFIX + "arya_chat_owner_v1";
 let cloudSyncInProgress = false;
 
 async function getAryaAccessToken(){
+ if(PREVIEW_MODE) return null;
  const {data,error}=await supabaseClient.auth.getSession();
  if(error) throw error;
  if(!data.session) return null;
@@ -1119,7 +1130,7 @@ async function getAryaAccessToken(){
 }
 
 async function saveCloudChat(chatRecord){
- if(!chatRecord) return;
+ if(PREVIEW_MODE || !chatRecord) return;
  try{
   const token=await getAryaAccessToken();
   if(!token) return;
@@ -1145,6 +1156,7 @@ async function saveCloudChat(chatRecord){
 }
 
 async function deleteCloudChat(chatId){
+ if(PREVIEW_MODE) return;
  try{
   const token=await getAryaAccessToken();
   if(!token) return;
@@ -1159,7 +1171,7 @@ async function deleteCloudChat(chatId){
 }
 
 async function syncCloudChats(){
- if(cloudSyncInProgress) return;
+ if(PREVIEW_MODE || cloudSyncInProgress) return;
  cloudSyncInProgress=true;
  try{
   const {data:sessionData,error:sessionError}=await supabaseClient.auth.getSession();
@@ -1751,6 +1763,21 @@ async function sendMessage(textFromMic){
   const typingBubble = showTyping();
   const previousHistory = conversationHistory.slice(-12);
 
+  if(PREVIEW_MODE){
+    const answer = getPreviewReply(text);
+    typingBubble.classList.remove("typing");
+    typingBubble.textContent = answer;
+    conversationHistory.push({role:"user",text:text},{role:"model",text:answer});
+    conversationHistory = conversationHistory.slice(-30);
+    saveHistory();
+    setStatus("Preview demo reply. No backend or account data is connected.");
+    if(voiceEnabled) speak(answer);
+    isSending=false;
+    mainArea.scrollTop=mainArea.scrollHeight;
+    if(voiceModeActive && !(window.speechSynthesis&&window.speechSynthesis.speaking)) restartVoiceListening();
+    return;
+  }
+
   try {
     const { data: sessionData, error: sessionError } =
       await supabaseClient.auth.getSession();
@@ -2251,7 +2278,7 @@ function showAppearanceSettings(){
  const box=document.getElementById("settingsInfoText");box.replaceChildren();box.textContent="Choose a theme for ARYA. Your choice is saved on this device.";
  const choices=[{id:"iceblue",name:"Ice Blue",desc:"Original bright blue glass design",preview:"linear-gradient(135deg,#f3f8ff,#b9ddff,#ffffff)"},{id:"midnight",name:"Midnight",desc:"Dark navy with cyan accents",preview:"linear-gradient(135deg,#071326,#113a75,#04c8ef)"},{id:"lavender",name:"Lavender",desc:"Soft violet and blue",preview:"linear-gradient(135deg,#f6f3ff,#d8d2ff,#e1f3ff)"}];
  const list=document.createElement("div");list.className="theme-choice-list";
- const current=localStorage.getItem("arya_theme_v1")||"iceblue";
+ const current=localStorage.getItem(PREVIEW_STORAGE_PREFIX+"arya_theme_v1")||"iceblue";
  choices.forEach(t=>{const row=document.createElement("button");row.type="button";row.className="theme-choice"+(t.id===current?" selected":"");row.setAttribute("aria-pressed",String(t.id===current));
  const sw=document.createElement("span");sw.className="theme-swatch";sw.style.background=t.preview;
  const labels=document.createElement("span");labels.className="theme-label";const title=document.createElement("strong");title.textContent=t.name;const desc=document.createElement("small");desc.textContent=t.desc;labels.append(title,desc);
@@ -2261,9 +2288,9 @@ function showAppearanceSettings(){
 }
 function applyAryaTheme(theme){
  const valid=["iceblue","midnight","lavender"].includes(theme)?theme:"iceblue";
- document.body.dataset.aryaTheme=valid;localStorage.setItem("arya_theme_v1",valid);
+ document.body.dataset.aryaTheme=valid;localStorage.setItem(PREVIEW_STORAGE_PREFIX+"arya_theme_v1",valid);
 }
-applyAryaTheme(localStorage.getItem("arya_theme_v1")||"iceblue");
+applyAryaTheme(localStorage.getItem(PREVIEW_STORAGE_PREFIX+"arya_theme_v1")||"iceblue");
 function showAboutArya(){showSettingsInfo("About ARYA","ARYA AI — personal assistant. Approved UI redesign is in progress.");}
 function showSettingsInfo(title,message){const m=document.getElementById("settingsInfoModal");document.getElementById("settingsInfoTitle").textContent=title;document.getElementById("settingsInfoText").textContent=message;m.hidden=false;}
 function closeSettingsInfo(){const m=document.getElementById("settingsInfoModal");m.hidden=true;}
@@ -2291,11 +2318,21 @@ function showAuthMessage(message) {
   authMessage.textContent = message;
 }
 
+function getPreviewReply(userText){
+ const lower=userText.toLowerCase();
+ if(lower.includes("hello")||lower.includes("hi")||lower.includes("namaste")||lower.includes("नमस्ते")) return "Namaste! I’m ARYA. This is a safe UI preview, so I can demonstrate the chat layout, but I’m not connected to the real AI backend here.";
+ if(lower.includes("settings")||lower.includes("setting")) return "You can explore the redesigned Settings, Appearance, Voice and Language screens in this preview. Changes are stored only in this preview browser.";
+ if(lower.includes("memory")||lower.includes("याद")) return "Memory screens are part of the design preview. Real account memory is intentionally disconnected.";
+ if(lower.includes("voice")||lower.includes("mic")||lower.includes("आवाज")) return "Voice controls can be inspected in preview. Microphone and voice APIs depend on browser permission and HTTPS.";
+ return "Demo response: the ARYA redesigned interface is running in preview-only mode. Real AI, account, memory, and backend services are not connected.";
+}
+
 function openAryaApp() {
   authScreen.style.display = "none";
 }
 
 function lockAryaApp() {
+  if(PREVIEW_MODE){ authScreen.style.display="none"; return; }
   authScreen.style.display = "flex";
 }
 
@@ -2403,6 +2440,12 @@ async function startFreshChatAfterRestore() {
 
 // Check existing login session
 async function checkAryaLogin() {
+  if(PREVIEW_MODE){
+    lockAryaApp();
+    await startFreshChatAfterRestore();
+    setStatus("Preview mode: isolated local demo. No login or backend.");
+    return;
+  }
   lockAryaApp();
 
   const { data, error } = await window.supabaseClient.auth.getSession();
@@ -2438,7 +2481,7 @@ async function logoutArya() {
 }
 
 // Track login and logout changes
-window.supabaseClient.auth.onAuthStateChange((event, session) => {
+if(!PREVIEW_MODE) window.supabaseClient.auth.onAuthStateChange((event, session) => {
   if (session) {
     openAryaApp();
     if (event === "SIGNED_IN") {
@@ -2463,6 +2506,7 @@ function closeKnowledgeTest(){
  if(panel){panel.classList.remove("open");panel.setAttribute("aria-hidden","true");}
 }
 async function knowledgeApi(path, options={}){
+ if(PREVIEW_MODE) throw new Error("Knowledge data is disabled in UI preview mode.");
  const {data,error}=await supabaseClient.auth.getSession();
  if(error || !data.session) throw new Error("Please sign in again.");
  const response=await fetch("https://arya-backend-2.onrender.com"+path,{
@@ -2702,6 +2746,14 @@ async function deleteKnowledgeTest(id){
  catch(error){setKnowledgeTestStatus("ERROR: "+error.message);}
 }
 
+</script>
+<div id="previewModeBanner" style="display:none;position:fixed;top:0;left:0;right:0;z-index:10030;background:#fff4cc;color:#654b00;border-bottom:1px solid #e6c96c;padding:8px 12px;text-align:center;font:600 12px/1.4 system-ui">UI PREVIEW MODE — demo replies only · no login, private data, or backend connected</div>
+<script>
+if(PREVIEW_MODE){
+ const banner=document.getElementById("previewModeBanner"); if(banner) banner.style.display="block";
+ document.body.style.paddingTop="34px";
+ const auth=document.getElementById("authScreen"); if(auth) auth.style.display="none";
+}
 </script>
 </body>
 </html>
