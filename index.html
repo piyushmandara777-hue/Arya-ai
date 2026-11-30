@@ -988,8 +988,7 @@ header,main,footer{position:relative;z-index:1}
 </section>
 <section id="voiceModeView" class="arya-voice-view" hidden>
  <div class="voice-topbar"><button onclick="closeVoiceMode()" class="view-back">‹</button><div>ARYA AI</div><button class="voice-selector" onclick="selectAryaVoice()" aria-label="Voice selector">♫⌄</button></div>
- <div class="voice-orb-wrap"><button id="voiceOrb" class="voice-orb" onclick="startListening()"><span class="orb-inner-a">A</span><strong>ARYA</strong></button><div id="voiceModeStatus" class="voice-mode-status">Ready to listen</div><div class="voice-mode-hint">Tap the orb and speak</div></div>
- <button class="voice-stop-btn" onclick="stopSpeaking()">■ Stop</button>
+ <div class="voice-orb-wrap"><div id="voiceOrb" class="voice-orb" role="img" aria-label="ARYA voice assistant orb"><span class="orb-inner-a">A</span><strong>ARYA</strong></div><div id="voiceModeStatus" class="voice-mode-status">Starting listening…</div></div>
 </section>
 <section id="brainView" class="arya-brain-view" hidden>
  <div class="brain-topbar"><button onclick="closeBrain()" class="view-back">‹</button><div>ARYA BRAIN</div><span>▮</span></div><div class="brain-tagline">Learning · Evolving · Becoming Smarter</div>
@@ -1028,6 +1027,8 @@ let currentLanguage = "hi-IN";
 let recognition = null;
 let isListening = false;
 let isSending = false;
+let voiceModeActive = false;
+let voiceRestartTimer = null;
 
 let conversationHistory = [];
 
@@ -1559,8 +1560,8 @@ function speak(text){
  else if(matching.length) speech.voice = matching[0];
 
  speech.onstart = () => { core.classList.add("orb-speaking"); const orb=document.getElementById("voiceOrb"); if(orb){orb.classList.add("speaking");document.getElementById("voiceModeStatus").textContent="ARYA is speaking…";} };
- speech.onend = () => { core.classList.remove("orb-speaking"); const orb=document.getElementById("voiceOrb"); if(orb){orb.classList.remove("speaking");document.getElementById("voiceModeStatus").textContent="Ready to listen";} };
- speech.onerror = () => { core.classList.remove("orb-speaking"); const orb=document.getElementById("voiceOrb"); if(orb) orb.classList.remove("speaking"); };
+ speech.onend = () => { core.classList.remove("orb-speaking"); const orb=document.getElementById("voiceOrb"); if(orb){orb.classList.remove("speaking");document.getElementById("voiceModeStatus").textContent=voiceModeActive?"Listening…":"Ready to listen";} if(voiceModeActive) restartVoiceListening(); };
+ speech.onerror = () => { core.classList.remove("orb-speaking"); const orb=document.getElementById("voiceOrb"); if(orb) orb.classList.remove("speaking"); if(voiceModeActive) restartVoiceListening(); };
 
  window.speechSynthesis.speak(speech);
 }
@@ -1779,6 +1780,7 @@ async function sendMessage(textFromMic){
   }finally{
     isSending = false;
     mainArea.scrollTop = mainArea.scrollHeight;
+    if(voiceModeActive && !(window.speechSynthesis&&window.speechSynthesis.speaking)) restartVoiceListening();
   }
 }
 
@@ -1786,8 +1788,9 @@ async function sendMessage(textFromMic){
   
 
 /* Microphone */
-function startListening(){
+function startListening(autoRestart=false){
  if(isListening){
+  if(autoRestart || voiceModeActive) return;
   try{recognition.stop()}catch(e){}
   return;
  }
@@ -1829,11 +1832,12 @@ function startListening(){
 
  recognition.onend = function(){
   isListening = false;
-  const orb = document.getElementById("voiceOrb"); if(orb){orb.classList.remove("listening");document.getElementById("voiceModeStatus").textContent="Ready to listen";}
+  const orb = document.getElementById("voiceOrb"); if(orb){orb.classList.remove("listening");document.getElementById("voiceModeStatus").textContent=voiceModeActive?(isSending?"Processing…":"Listening…"):"Ready to listen";}
   micBtn.classList.remove("listening");
   core.classList.remove("orb-listening");
 
   if(!isSending) setStatus("Systems ready. Awaiting your command.");
+  if(voiceModeActive && !isSending && !(window.speechSynthesis&&window.speechSynthesis.speaking)) restartVoiceListening();
  };
 
  try{
@@ -2154,8 +2158,23 @@ function openChatHistory(){document.getElementById("settingsView").hidden=true;t
 function openSettings(){document.getElementById("settingsView").hidden=false;document.getElementById("settingsMessage").hidden=true;document.getElementById("voiceSettingsPanel").hidden=true;}
 function backToSettings(){document.getElementById("learningView").hidden=true;document.getElementById("settingsView").hidden=false;}
 function backToChat(){document.getElementById("settingsView").hidden=true;document.getElementById("learningView").hidden=true;document.getElementById("voiceModeView").hidden=true;document.getElementById("brainView").hidden=true;}
-function openVoiceMode(){document.getElementById("voiceModeView").hidden=false;document.getElementById("voiceModeStatus").textContent=isListening?"Listening…":"Ready to listen";}
-function closeVoiceMode(){document.getElementById("voiceModeView").hidden=true;if(isListening&&recognition){try{recognition.stop()}catch(e){}}stopSpeaking();}
+function openVoiceMode(){
+ const view=document.getElementById("voiceModeView");view.hidden=false;voiceModeActive=true;voiceEnabled=true;
+ const orb=document.getElementById("voiceOrb");if(orb)orb.classList.remove("speaking","listening");
+ document.getElementById("voiceModeStatus").textContent="Listening…";restartVoiceListening();
+}
+function restartVoiceListening(){
+ if(!voiceModeActive || isSending || isListening || (window.speechSynthesis&&window.speechSynthesis.speaking))return;
+ if(voiceRestartTimer)clearTimeout(voiceRestartTimer);
+ voiceRestartTimer=setTimeout(()=>{voiceRestartTimer=null;if(voiceModeActive&&!isSending&&!isListening)startListening(true);},450);
+}
+function closeVoiceMode(){
+ voiceModeActive=false;if(voiceRestartTimer){clearTimeout(voiceRestartTimer);voiceRestartTimer=null;}
+ document.getElementById("voiceModeView").hidden=true;
+ if(isListening&&recognition){try{recognition.stop()}catch(e){}}
+ stopSpeaking();const orb=document.getElementById("voiceOrb");if(orb)orb.classList.remove("speaking","listening");
+ document.getElementById("voiceModeStatus").textContent="Ready";
+}
 function openBrain(){document.getElementById("settingsView").hidden=true;document.getElementById("brainView").hidden=false;}
 function closeBrain(){document.getElementById("brainView").hidden=true;document.getElementById("settingsView").hidden=false;}
 function openVoiceSettings(){document.getElementById("settingsMessage").hidden=true;document.getElementById("voiceSettingsPanel").hidden=false;}
