@@ -1706,7 +1706,7 @@ async function deleteMemoryItem(id,label){
  try{await memoryApi("/memory/"+encodeURIComponent(id),"DELETE");memoryNotice("Memory deleted.");await loadMemoryList();}
  catch(err){memoryNotice("Delete failed: "+err.message,true);}
 }
-function backToSettings(){document.getElementById("learningView").hidden=true;document.getElementById("memoryView").hidden=true;document.getElementById("settingsView").hidden=false;}
+
 
 function showSources(parent,sources){
  if(!Array.isArray(sources) || !sources.length) return;
@@ -2183,7 +2183,7 @@ async function generateLearningSuggestion(){const box=document.getElementById("l
 function openChatHistory(){document.getElementById("settingsView").hidden=true;toggleSidebar();}
 
 function openSettings(){document.getElementById("learningView").hidden=true;document.getElementById("memoryView").hidden=true;document.getElementById("brainView").hidden=true;document.getElementById("voiceModeView").hidden=true;document.getElementById("settingsView").hidden=false;document.getElementById("settingsMessage").hidden=true;document.getElementById("voiceSettingsPanel").hidden=true;}
-function backToSettings(){document.getElementById("learningView").hidden=true;document.getElementById("settingsView").hidden=false;}
+function backToSettings(){document.getElementById("learningView").hidden=true;document.getElementById("memoryView").hidden=true;document.getElementById("settingsView").hidden=false;}
 function backToChat(){document.getElementById("settingsView").hidden=true;document.getElementById("learningView").hidden=true;document.getElementById("memoryView").hidden=true;document.getElementById("voiceModeView").hidden=true;document.getElementById("brainView").hidden=true;document.getElementById("voiceSettingsPanel").hidden=true;}
 function openVoiceMode(){
  const view=document.getElementById("voiceModeView");view.hidden=false;voiceModeActive=true;voiceEnabled=true;
