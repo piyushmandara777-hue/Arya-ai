@@ -964,7 +964,7 @@ header,main,footer{position:relative;z-index:1}
   <button class="settings-card" onclick="logoutArya()"><span class="settings-icon">♙</span><span><strong>Account</strong><small>Account and sign out</small></span><b>›</b></button>
   <button class="settings-card" onclick="showAboutArya()"><span class="settings-icon">ⓘ</span><span><strong>About ARYA</strong><small>App information</small></span><b>›</b></button>
  </div>
- <div id="settingsMessage" class="settings-message" hidden></div>
+ <div id="settingsMessage" class="settings-message" hidden></div><button id="languageBtn" type="button" hidden aria-hidden="true">HI</button>
  <div id="voiceSettingsPanel" class="settings-detail" hidden><h3>Voice Settings</h3><p>Speech uses the browser's available voices.</p><button id="voiceBtn" class="settings-action active" onclick="toggleVoice()"><span>VOICE ON</span></button><button class="settings-action" onclick="stopSpeaking()">Stop Speaking</button><button class="settings-action" onclick="selectAryaVoice()">Choose available voice</button><button class="settings-action" onclick="closeSettingsDetail()">Back</button></div>
 </section>
 <section id="voiceModeView" class="arya-voice-view" hidden>
@@ -1919,9 +1919,9 @@ function showChatWelcome(){
  welcome.className = "welcome";
  welcome.id = "welcome";
  welcome.innerHTML = `
-  <strong>नमस्ते, मैं ARYA हूँ।</strong><br>
-  Your personal AI assistant.<br>
-  आप हिंदी या English में बात कर सकते हैं।
+  <strong><span class="welcome-spark">✦</span> Hello! I'm ARYA <span aria-hidden="true">👋</span></strong>
+  <span>Ask me anything...</span>
+  <small>आप हिंदी या English में बात कर सकते हैं।</small>
  `;
  chat.appendChild(welcome);
 }
