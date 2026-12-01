@@ -846,6 +846,63 @@ body,body::before,body::after,.arya-main-header,.settings-card,.settings-info-bo
 @media(max-width:520px){.history-row{gap:4px}.history-row button{padding:6px 7px;font-size:10px;border-radius:9px}.history-row .history-item{font-size:12px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
+
+/* FINAL APPROVED REFERENCE MATCH — preview-only visual layer */
+body{background:#eaf4ff!important;color:#102f90!important}
+body::before{background:radial-gradient(ellipse at 20% 12%,rgba(255,255,255,.9),transparent 40%),radial-gradient(ellipse at 84% 28%,rgba(112,190,255,.45),transparent 42%),linear-gradient(155deg,#eff7ff,#d9edff 54%,#f6fbff)!important}
+body::after{background:linear-gradient(145deg,transparent 38%,rgba(77,158,255,.16) 42%,rgba(255,255,255,.38) 47%,transparent 52%),linear-gradient(20deg,transparent 48%,rgba(64,148,255,.15) 52%,rgba(255,255,255,.3) 56%,transparent 60%)!important}
+#authScreen{display:none!important}
+.arya-main-header{height:68px!important;padding:0 14px!important;background:rgba(240,248,255,.55)!important;backdrop-filter:blur(12px)!important}
+.brand{gap:8px!important}
+.brand-logo{width:42px!important;height:42px!important}
+.brand-name{font-size:20px!important}
+.arya-chat-main{padding:0 12px 8px!important}
+.chat{padding:0 3px 18px!important;gap:12px!important}
+.chat .welcome{align-self:center!important;margin-top:15vh!important;margin-bottom:0!important;max-width:300px!important;width:100%!important;padding:18px 20px!important;text-align:center!important;border-radius:25px!important;background:rgba(255,255,255,.58)!important;border:1px solid rgba(95,157,238,.28)!important;box-shadow:0 6px 18px rgba(51,119,211,.18)!important;backdrop-filter:blur(18px)!important;color:#17368f!important}
+.chat .welcome strong{font-size:18px!important;color:#1239a3!important}
+.chat .welcome>span:not(.welcome-spark){font-size:16px!important}
+.chat .welcome small{display:none!important}
+.arya-composer-footer{padding:8px 12px max(12px,env(safe-area-inset-bottom))!important}
+.arya-composer-footer .input-wrap{gap:6px!important;padding:6px 7px!important;background:rgba(255,255,255,.65)!important;border:1px solid rgba(106,163,239,.32)!important;border-radius:34px!important;box-shadow:0 5px 17px rgba(46,105,203,.17)!important}
+.composer-plus,.action-btn{width:40px!important;height:40px!important;min-width:40px!important}
+.composer-plus{font-size:26px!important}
+.send-btn{background:#1675f3!important;color:#fff!important}
+.mic-btn,.voice-mode-btn{background:rgba(255,255,255,.72)!important;color:#1946b4!important}
+.composer-meta{display:none!important}
+.arya-voice-view{display:flex!important;flex-direction:column!important;overflow:hidden!important;padding:calc(10px + env(safe-area-inset-top)) 14px calc(18px + env(safe-area-inset-bottom))!important;background:linear-gradient(155deg,#eff7ff,#d9edff 58%,#f6fbff)!important}
+.voice-topbar{height:54px!important;margin-bottom:5px!important}
+.voice-topbar>div{font-size:21px!important;font-weight:750!important;color:#183b9d!important}
+.voice-selector{width:42px!important;height:42px!important;border-radius:50%!important;background:rgba(255,255,255,.72)!important;border:1px solid #c9e0ff!important;color:#1745b3!important}
+.voice-orb-wrap{flex:1!important;justify-content:center!important;gap:18px!important;min-height:0!important}
+.voice-orb{width:min(64vw,270px)!important;border:1px solid rgba(174,218,255,.9)!important;background:radial-gradient(circle at 34% 25%,#65e4ff 0,#278cff 24%,#1653e6 46%,#3420c8 70%,#7b49ff 88%)!important;box-shadow:0 0 0 8px rgba(130,195,255,.16),0 0 55px rgba(37,112,255,.44),inset 0 0 35px rgba(170,228,255,.44)!important}
+.voice-orb:before{inset:-24px!important;border-color:rgba(87,180,255,.36)!important;box-shadow:0 0 26px rgba(80,160,255,.25)!important}
+.voice-orb:after{inset:-42px!important;border-color:rgba(166,153,255,.22)!important}
+.orb-inner-a{font-size:72px!important}
+.voice-orb strong{font-size:29px!important;letter-spacing:2px!important}
+.voice-mode-status{font-size:20px!important;color:#14369c!important}
+.voice-mode-hint{font-size:16px!important;color:#163b9d!important}
+.voice-stop-btn{align-self:center!important;margin:0 0 24px!important;min-width:132px!important;padding:11px 24px!important;border:1px solid #bcd8ff!important;border-radius:30px!important;background:rgba(255,255,255,.78)!important;color:#183a9e!important;box-shadow:0 5px 16px rgba(48,105,207,.16)!important;font-weight:700!important}
+.voice-stop-btn .stop-square{display:inline-block;width:12px;height:12px;border-radius:3px;background:#ff315b;margin-right:9px;vertical-align:-1px}
+.settings-list{gap:7px!important;padding-bottom:12px!important}
+.settings-card{min-height:66px!important;padding:10px 13px!important;border-radius:20px!important;background:rgba(255,255,255,.68)!important;border:1px solid rgba(123,176,239,.26)!important;box-shadow:0 4px 11px rgba(62,117,205,.12)!important}
+.settings-card strong{font-size:15px!important;color:#152f91!important}
+.settings-card small{font-size:12px!important;color:#24478f!important}
+.settings-icon{width:42px!important;height:42px!important;border-radius:14px!important;background:rgba(225,240,255,.84)!important;color:#193eb1!important}
+.settings-highlight{border:1.5px solid #42dcff!important;box-shadow:0 0 14px rgba(49,208,255,.2)!important}
+.settings-card[onclick="clearChat()"]{display:none!important}
+.arya-brain-view{background:radial-gradient(ellipse at 50% 37%,#0b2c64,#06152e 58%,#020a1c)!important;color:#bfeaff!important}
+.brain-topbar>div{font-size:21px!important;letter-spacing:1px!important}
+.brain-tagline{font-size:13px!important;color:#d1ecff!important}
+.brain-core-scene{height:clamp(260px,37vh,360px)!important}
+.arya-brain-view .core{width:min(65vw,235px)!important;height:min(65vw,235px)!important;box-shadow:0 0 52px rgba(20,139,255,.5)!important}
+.arya-brain-view .core-ring{inset:-25px!important;box-shadow:0 0 24px #1f8eff!important}
+.arya-brain-view .core-orbit{inset:-44px!important}
+.brain-learning-card{border:1px solid rgba(37,177,255,.65)!important;background:linear-gradient(125deg,rgba(5,28,70,.88),rgba(9,48,105,.75))!important;border-radius:20px!important;box-shadow:0 0 19px rgba(23,152,255,.24)!important}
+.brain-metric-grid{gap:8px!important}
+.brain-metric{border:1px solid rgba(49,161,255,.42)!important;background:rgba(4,25,63,.74)!important;border-radius:17px!important}
+.brain-evolution{margin-top:12px!important}
+@media(max-width:430px){.chat .welcome{margin-top:13vh!important}.voice-orb{width:min(61vw,250px)!important}.settings-card{min-height:63px!important}.settings-icon{width:40px!important;height:40px!important}}
+
 </style>
  
 
@@ -1015,7 +1072,7 @@ body,body::before,body::after,.arya-main-header,.settings-card,.settings-info-bo
 </section>
 <section id="voiceModeView" class="arya-voice-view" hidden>
  <div class="voice-topbar"><button type="button" onclick="closeVoiceMode()" class="view-back">‹</button><div>ARYA AI</div><button type="button" class="voice-selector" onclick="selectAryaVoice()" aria-label="Voice selector">♫⌄</button></div>
- <div class="voice-orb-wrap"><div id="voiceOrb" class="voice-orb" role="img" aria-label="ARYA voice assistant orb"><span class="orb-inner-a">A</span><strong>ARYA</strong></div><div id="voiceModeStatus" class="voice-mode-status">Starting listening…</div></div>
+ <div class="voice-orb-wrap"><div id="voiceOrb" class="voice-orb" role="img" aria-label="ARYA voice assistant orb"><span class="orb-inner-a">A</span><strong>ARYA</strong></div><div id="voiceModeStatus" class="voice-mode-status">Starting listening…</div><div class="voice-mode-hint" id="voiceModeHint">Speak now</div></div><button type="button" class="voice-stop-btn" onclick="stopVoiceMode()" aria-label="Stop voice mode"><span class="stop-square"></span>Stop</button>
 </section>
 <section id="brainView" class="arya-brain-view" hidden>
  <div class="brain-topbar"><button type="button" onclick="closeBrain()" class="view-back">‹</button><div>ARYA BRAIN</div><span>▮</span></div><div class="brain-tagline">Learning · Evolving · Becoming Smarter</div>
@@ -1027,7 +1084,7 @@ body,body::before,body::after,.arya-main-header,.settings-card,.settings-info-bo
 <div id="settingsInfoModal" class="settings-info-modal" hidden><div class="settings-info-box"><button type="button" onclick="closeSettingsInfo()" class="settings-info-close">×</button><h3 id="settingsInfoTitle">ARYA</h3><div id="settingsInfoText" class="settings-info-content"></div></div></div>
 
 <script>
-const PREVIEW_MODE = new URLSearchParams(location.search).get("preview") === "1";
+const PREVIEW_MODE = true; // Standalone login-free demo package; do not deploy to production
 const API_URL = "https://arya-backend-2.onrender.com/chat";
  // SUPABASE CONFIGURATION
 const SUPABASE_URL = "https://mwoikioyrzkjtyohxnxm.supabase.co";
@@ -1051,6 +1108,14 @@ if(PREVIEW_MODE){
   if(url.includes("onrender.com")||url.includes("supabase.co")) return Promise.reject(new Error("Network is disabled in ARYA UI preview mode."));
   return nativeFetch(input,init);
  };
+}
+
+
+/* FINAL PREVIEW SAFETY FENCE — all network APIs blocked in standalone preview */
+if(PREVIEW_MODE){
+ const safeFetch=window.fetch.bind(window);
+ window.fetch=function(input,init){const url=typeof input==="string"?input:(input&&input.url)||"";if(/onrender\\.com|supabase\\.co/i.test(url))return Promise.reject(new Error("Preview mode is offline demo only."));return safeFetch(input,init);};
+ const safeOpen=window.open;window.open=function(url,...args){if(/onrender\\.com|supabase\\.co/i.test(String(url||"")))return null;return safeOpen.call(window,url,...args);};
 }
 
 const PREVIEW_STORAGE_PREFIX = PREVIEW_MODE ? "arya_ui_preview_v1_" : "";
@@ -2239,6 +2304,14 @@ function restartVoiceListening(){
  if(!voiceModeActive || isSending || isListening || (window.speechSynthesis&&window.speechSynthesis.speaking))return;
  if(voiceRestartTimer)clearTimeout(voiceRestartTimer);
  voiceRestartTimer=setTimeout(()=>{voiceRestartTimer=null;if(voiceModeActive&&!isSending&&!isListening)startListening(true);},450);
+}
+function stopVoiceMode(){
+ voiceModeActive=false;
+ if(voiceRestartTimer){clearTimeout(voiceRestartTimer);voiceRestartTimer=null;}
+ if(isListening&&recognition){try{recognition.stop()}catch(e){}}
+ stopSpeaking();
+ const orb=document.getElementById("voiceOrb");if(orb)orb.classList.remove("speaking","listening");
+ document.getElementById("voiceModeStatus").textContent="Stopped";
 }
 function closeVoiceMode(){
  voiceModeActive=false;if(voiceRestartTimer){clearTimeout(voiceRestartTimer);voiceRestartTimer=null;}
