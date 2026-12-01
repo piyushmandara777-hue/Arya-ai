@@ -1761,7 +1761,7 @@ async function sendMessage(textFromMic){
   isSending = true;
 
   const typingBubble = showTyping();
-  const previousHistory = conversationHistory.slice(-12);
+  const previousHistory = conversationHistory.slice(-16);
 
   try {
     const { data: sessionData, error: sessionError } =
