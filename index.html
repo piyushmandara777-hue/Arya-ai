@@ -904,42 +904,130 @@ body::after{background:linear-gradient(145deg,transparent 38%,rgba(77,158,255,.1
 @media(max-width:430px){.chat .welcome{margin-top:13vh!important}.voice-orb{width:min(61vw,250px)!important}.settings-card{min-height:63px!important}.settings-icon{width:40px!important;height:40px!important}}
 
 
-/* MAIN CHAT — reference-match pass 1: wave backdrop, header, greeting and composer */
-body{background:#eaf5ff!important;color:#122e92!important}
-body::before{background:radial-gradient(ellipse at 73% 28%,rgba(130,205,255,.56),transparent 39%),radial-gradient(ellipse at 22% 66%,rgba(86,170,255,.35),transparent 38%),linear-gradient(155deg,#eff8ff 0%,#d7ecff 55%,#f4fbff 100%)!important}
-body::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 430 900' preserveAspectRatio='none'%3E%3Cpath d='M-30 170 C70 110 85 210 155 255 S255 315 450 220 L450 320 C270 420 180 335 110 305 S40 290 -30 345Z' fill='%23ffffff' fill-opacity='.34'/%3E%3Cpath d='M-30 360 C80 280 120 400 210 445 S330 475 450 385 L450 475 C320 570 200 510 130 475 S30 455 -30 520Z' fill='%2393d0ff' fill-opacity='.28'/%3E%3Cpath d='M-30 535 C90 460 135 555 220 605 S335 640 450 550 L450 665 C320 730 215 680 135 640 S30 630 -30 700Z' fill='%23ffffff' fill-opacity='.45'/%3E%3Cpath d='M-30 700 C90 625 145 725 235 770 S340 800 450 710 L450 830 C320 900 215 845 140 805 S35 800 -30 865Z' fill='%238fcaff' fill-opacity='.24'/%3E%3C/svg%3E")!important;background-size:100% 100%!important;background-repeat:no-repeat!important;opacity:1!important}
-.arya-main-header{height:72px!important;padding:0 14px!important;grid-template-columns:42px 1fr 42px!important;background:rgba(237,247,255,.72)!important;backdrop-filter:blur(10px)!important;box-shadow:0 1px 12px rgba(66,130,208,.08)!important}
-.brand{gap:8px!important}
-.brand-logo{width:42px!important;height:42px!important;border-radius:0!important;background:linear-gradient(135deg,#00d6f5,#1744c7)!important;clip-path:polygon(50% 0,100% 100%,74% 100%,50% 40%,26% 100%,0 100%)!important;color:transparent!important;box-shadow:none!important}
-.brand-name{font-size:21px!important;letter-spacing:0!important;color:#19389c!important;font-weight:750!important}
-.sidebar-toggle{color:#1744b1!important;font-size:27px!important}
-.header-btn.settings-open{width:42px!important;height:42px!important;border-radius:50%!important;background:rgba(255,255,255,.65)!important;border:1px solid rgba(123,174,237,.32)!important;box-shadow:0 3px 12px rgba(58,113,206,.12)!important;color:#1439a3!important}
-.arya-chat-main{padding:0 12px 6px!important;overflow-y:auto!important}
-.chat{padding:0 3px 16px!important;gap:12px!important;max-width:760px!important}
-.chat .welcome{align-self:center!important;margin-top:13vh!important;margin-bottom:0!important;width:min(88%,330px)!important;max-width:330px!important;padding:17px 16px!important;text-align:left!important;border-radius:25px!important;background:rgba(244,250,255,.65)!important;border:1px solid rgba(116,169,236,.25)!important;box-shadow:0 5px 17px rgba(50,115,210,.15)!important;backdrop-filter:blur(15px)!important;color:#193b96!important}
-.chat .welcome strong{font-size:18px!important;color:#173ca4!important}
+
+/* ===== APPROVED 4-SCREEN REFERENCE MATCH — DESIGN LOCK ===== */
+/* Keep this preview-only stylesheet isolated from the production branch. */
+:root{--bg:#e8f4ff;--panel:rgba(244,250,255,.72);--text:#18378f;--muted:#5c78a8;--line:rgba(92,154,232,.25);--blue:#1767e8;--cyan:#13c8f5}
+html,body{width:100%;height:100%;height:100dvh;overflow:hidden!important}
+body{background:#e6f3ff!important;color:#18378f!important;font-family:Arial,Helvetica,sans-serif!important}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse at 80% 20%,rgba(117,194,255,.5),transparent 39%),radial-gradient(ellipse at 12% 56%,rgba(115,186,255,.35),transparent 45%),linear-gradient(155deg,#f4f9ff 0%,#d8ecff 48%,#eaf6ff 100%)!important}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:1!important;background-repeat:no-repeat!important;background-size:100% 100%!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 430 900' preserveAspectRatio='none'%3E%3Cdefs%3E%3ClinearGradient id='w1' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%23ffffff' stop-opacity='.88'/%3E%3Cstop offset='.52' stop-color='%2386c8ff' stop-opacity='.5'/%3E%3Cstop offset='1' stop-color='%23d9f0ff' stop-opacity='.22'/%3E%3C/linearGradient%3E%3ClinearGradient id='w2' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop stop-color='%23b8e0ff' stop-opacity='.12'/%3E%3Cstop offset='.5' stop-color='%23ffffff' stop-opacity='.8'/%3E%3Cstop offset='1' stop-color='%237fc0ff' stop-opacity='.34'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M-40 92 C55 20 105 106 165 90 S300 20 470 75' fill='none' stroke='%23a4d4ff' stroke-opacity='.42' stroke-width='92'/%3E%3Cpath d='M-40 90 C55 20 105 106 165 90 S300 20 470 75' fill='none' stroke='%23ffffff' stroke-opacity='.7' stroke-width='27'/%3E%3Cpath d='M-40 180 C75 90 125 200 220 220 S340 185 470 150' fill='none' stroke='url(%23w1)' stroke-width='42'/%3E%3Cpath d='M-40 480 C70 420 115 535 205 560 S335 585 470 500' fill='none' stroke='url(%23w2)' stroke-width='58'/%3E%3Cpath d='M-40 520 C70 460 115 575 205 600 S335 625 470 540' fill='none' stroke='%2398ceff' stroke-opacity='.38' stroke-width='24'/%3E%3Cpath d='M-40 710 C70 635 115 740 205 770 S335 800 470 700' fill='none' stroke='%23ffffff' stroke-opacity='.76' stroke-width='64'/%3E%3Cpath d='M-40 755 C70 680 115 785 205 815 S335 845 470 745' fill='none' stroke='%2388c5ff' stroke-opacity='.34' stroke-width='28'/%3E%3C/svg%3E")!important}
+.arya-main-header{height:72px!important;flex-shrink:0!important;display:grid!important;grid-template-columns:42px 1fr 42px!important;align-items:center!important;justify-content:initial!important;padding:0 14px!important;border:0!important;background:rgba(239,248,255,.74)!important;backdrop-filter:blur(14px)!important;box-shadow:0 1px 12px rgba(55,119,205,.06)!important}
+.sidebar-toggle{padding:0!important;border:0!important;background:transparent!important;color:#1640a9!important;font-size:27px!important;line-height:1!important}
+.brand{justify-self:center!important;gap:9px!important}
+.brand-logo{width:42px!important;height:45px!important;display:block!important;border:0!important;border-radius:0!important;background:linear-gradient(145deg,#00d8f6 8%,#1587ed 48%,#2442c8 100%)!important;clip-path:polygon(50% 0,100% 100%,75% 100%,50% 40%,25% 100%,0 100%)!important;color:transparent!important;box-shadow:none!important}
+.brand-name{font-size:21px!important;font-weight:750!important;letter-spacing:0!important;color:#193b9c!important}
+.brand-sub,.online,.header-right .online{display:none!important}
+.header-btn.settings-open{width:42px!important;height:42px!important;border-radius:50%!important;border:1px solid rgba(123,174,237,.32)!important;background:rgba(255,255,255,.68)!important;color:#1439a3!important;box-shadow:0 4px 13px rgba(58,113,206,.12)!important}
+.header-btn.settings-open svg{width:22px!important;height:22px!important}
+.arya-chat-main{padding:0 10px 4px!important;overflow-y:auto!important;scrollbar-width:none!important}
+.arya-chat-main::-webkit-scrollbar{display:none!important}
+.chat{width:100%!important;max-width:760px!important;margin:0 auto!important;display:flex!important;flex-direction:column!important;gap:12px!important;padding:0 2px 16px!important;min-height:100%!important}
+.chat .welcome{align-self:center!important;margin:15vh 0 0!important;width:72%!important;max-width:320px!important;padding:17px 18px!important;text-align:left!important;border-radius:28px!important;background:rgba(244,250,255,.64)!important;border:1px solid rgba(123,176,239,.26)!important;box-shadow:0 5px 17px rgba(50,115,210,.15)!important;backdrop-filter:blur(16px)!important;color:#193b96!important;font-size:16px!important;line-height:1.55!important}
+.chat .welcome strong{display:block!important;font-size:18px!important;line-height:1.4!important;color:#173ca4!important;font-weight:750!important;margin-bottom:4px!important}
 .chat .welcome>span:not(.welcome-spark){font-size:16px!important;color:#1a3b91!important}
-.arya-composer-footer{padding:7px 12px max(10px,env(safe-area-inset-bottom))!important;background:transparent!important}
-.arya-composer-footer .input-wrap{gap:6px!important;padding:6px 7px!important;border-radius:36px!important;background:rgba(245,250,255,.75)!important;border:1px solid rgba(113,169,237,.3)!important;box-shadow:0 5px 18px rgba(50,115,210,.15)!important;backdrop-filter:blur(16px)!important}
-.composer-plus,.action-btn{width:40px!important;height:40px!important;min-width:40px!important;border-radius:50%!important}
+.chat .welcome small{display:none!important}
+.welcome-spark{color:#168bff!important;font-size:23px!important;margin-right:6px!important}
+.arya-composer-footer{flex-shrink:0!important;padding:7px 12px max(10px,env(safe-area-inset-bottom))!important;border:0!important;background:transparent!important;backdrop-filter:none!important}
+.arya-composer-footer .footer-inner{max-width:760px!important}
+.arya-composer-footer .input-wrap{display:flex!important;align-items:center!important;gap:6px!important;padding:6px 7px!important;border-radius:36px!important;background:rgba(245,250,255,.76)!important;border:1px solid rgba(113,169,237,.3)!important;box-shadow:0 5px 18px rgba(50,115,210,.15)!important;backdrop-filter:blur(16px)!important}
+.composer-plus,.action-btn{width:40px!important;height:40px!important;min-width:40px!important;border-radius:50%!important;display:grid!important;place-items:center!important;flex-shrink:0!important}
 .composer-plus{background:rgba(255,255,255,.78)!important;border:1px solid rgba(130,176,235,.28)!important;color:#1743ad!important;font-size:25px!important}
 .send-btn{background:#1675ef!important;color:white!important;border:0!important}
 .mic-btn,.voice-mode-btn{background:rgba(255,255,255,.8)!important;color:#1743ad!important;border:1px solid rgba(130,176,235,.26)!important}
-.arya-composer-footer textarea{font-size:15px!important;color:#16388f!important}
+.action-btn svg{width:20px!important;height:20px!important}
+.arya-composer-footer textarea{font-size:15px!important;color:#16388f!important;min-height:40px!important;padding:10px 5px!important}
 .arya-composer-footer textarea::placeholder{color:#6c83a9!important}
-.composer-meta{display:none!important}
+.composer-meta,.disclaimer{display:none!important}
 #previewModeBanner{display:none!important}
-body{padding-top:0!important}
-@media(max-width:430px){.arya-main-header{height:66px!important}.brand-logo{width:38px!important;height:39px!important}.brand-name{font-size:19px!important}.chat .welcome{margin-top:13vh!important}}
 
+/* Voice Mode — approved bright blue orb screen */
+.arya-voice-view{position:fixed!important;inset:0!important;z-index:30!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;background:radial-gradient(ellipse at 50% 46%,rgba(150,208,255,.5),transparent 58%),linear-gradient(150deg,#f0f8ff,#e0f0ff 60%,#f3f9ff)!important;color:#163b98!important}
+.arya-voice-view[hidden]{display:none!important}
+.voice-topbar{height:70px!important;flex-shrink:0!important;display:grid!important;grid-template-columns:42px 1fr 66px!important;align-items:center!important;padding:0 15px!important;background:transparent!important}
+.voice-topbar .view-back{width:42px!important;height:42px!important;border-radius:50%!important;border:1px solid rgba(127,177,237,.3)!important;background:rgba(255,255,255,.75)!important;color:#1640a9!important;font-size:30px!important;line-height:1!important;box-shadow:0 4px 12px rgba(60,120,200,.12)!important}
+.voice-topbar>div{justify-self:center!important;font-size:21px!important;font-weight:750!important;color:#18378e!important}
+.voice-selector{justify-self:end!important;height:42px!important;width:50px!important;border-radius:24px!important;border:1px solid rgba(127,177,237,.3)!important;background:rgba(255,255,255,.72)!important;color:#1742a7!important;font-size:20px!important;box-shadow:0 4px 12px rgba(60,120,200,.12)!important}
+.voice-orb-wrap{flex:1!important;min-height:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:13px!important;padding:0 12px!important}
+.voice-orb{width:min(66vw,280px)!important;aspect-ratio:1!important;border-radius:50%!important;border:1px solid rgba(151,210,255,.78)!important;background:radial-gradient(circle at 28% 20%,#56dcff 0%,#2476ff 22%,#1745d9 46%,#2b20c5 72%,#5c46ec 88%)!important;box-shadow:0 0 0 9px rgba(142,203,255,.22),0 0 48px rgba(50,129,255,.48),inset 0 0 38px rgba(174,230,255,.44)!important;color:#fff!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;position:relative!important;animation:aryaOrbFloat 4s ease-in-out infinite!important}
+.voice-orb:before,.voice-orb:after{content:""!important;position:absolute!important;border-radius:50%!important;inset:-18px!important;border:1px solid rgba(91,184,255,.4)!important;animation:aryaOrbRing 5s linear infinite!important}
+.voice-orb:after{inset:-34px!important;border-color:rgba(141,182,255,.24)!important;animation-duration:8s!important}
+.orb-inner-a{font-size:72px!important;font-weight:850!important;text-shadow:0 0 28px #74e4ff!important}
+.voice-orb strong{font-size:29px!important;letter-spacing:2px!important}
+.voice-mode-status{font-size:20px!important;font-weight:650!important;color:#14369c!important;text-align:center!important}
+.voice-mode-hint{font-size:16px!important;color:#163b9d!important;text-align:center!important}
+.voice-stop-btn{align-self:center!important;margin:0 0 max(24px,5vh)!important;min-width:145px!important;padding:12px 25px!important;border:1px solid #bcd8ff!important;border-radius:30px!important;background:rgba(255,255,255,.78)!important;color:#183a9e!important;box-shadow:0 5px 16px rgba(48,105,207,.16)!important;font-weight:700!important;font-size:16px!important}
+.voice-stop-btn .stop-square{display:inline-block!important;width:12px!important;height:12px!important;border-radius:3px!important;background:#ff315b!important;margin-right:9px!important;vertical-align:-1px!important}
 
-/* MAIN CHAT REFERENCE CORRECTION — based on user's phone screenshot comparison */
-body::before{background:radial-gradient(ellipse at 76% 22%,rgba(130,204,255,.58),transparent 37%),radial-gradient(ellipse at 16% 66%,rgba(91,168,255,.28),transparent 42%),linear-gradient(160deg,#f1f8ff 0%,#d9efff 58%,#eef8ff 100%)!important}
-body::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 430 900' preserveAspectRatio='none'%3E%3Cpath d='M-40 40 C70 -30 85 95 165 125 S290 175 470 45' fill='none' stroke='%2394cfff' stroke-opacity='.42' stroke-width='44'/%3E%3Cpath d='M-40 55 C75 -10 90 115 175 145 S300 195 470 65' fill='none' stroke='%23ffffff' stroke-opacity='.56' stroke-width='18'/%3E%3Cpath d='M-40 135 C70 80 120 185 205 205 S330 230 470 150' fill='none' stroke='%23b7ddff' stroke-opacity='.38' stroke-width='35'/%3E%3Cpath d='M-40 535 C85 455 110 560 205 585 S330 650 470 535' fill='none' stroke='%23ffffff' stroke-opacity='.52' stroke-width='48'/%3E%3Cpath d='M-40 575 C75 500 115 605 205 630 S335 690 470 575' fill='none' stroke='%238ac5ff' stroke-opacity='.28' stroke-width='28'/%3E%3Cpath d='M-40 700 C85 615 115 730 215 755 S335 825 470 710' fill='none' stroke='%23ffffff' stroke-opacity='.52' stroke-width='55'/%3E%3Cpath d='M-40 755 C85 675 125 785 220 805 S340 875 470 760' fill='none' stroke='%2389c7ff' stroke-opacity='.25' stroke-width='28'/%3E%3C/svg%3E")!important;background-size:100% 100%!important;background-repeat:no-repeat!important;opacity:1!important}
-.chat .welcome{margin-top:8vh!important;width:72%!important;max-width:320px!important;padding:16px 18px!important;text-align:left!important;border-radius:27px!important}
-.chat .welcome strong{font-size:17px!important}
-.chat .welcome>span:not(.welcome-spark){font-size:15px!important}
-@media(max-width:430px){.chat .welcome{margin-top:8vh!important;width:72%!important;max-width:320px!important;padding:16px 18px!important}}
+/* Settings — exact list rhythm, glass cards, icon tile and highlighted Brain row */
+.arya-overlay-view{position:fixed!important;inset:0!important;z-index:30!important;display:flex!important;flex-direction:column!important;overflow-y:auto!important;overscroll-behavior:contain!important;background:linear-gradient(150deg,#f1f8ff,#e2f1ff 62%,#f4f9ff)!important;color:#173991!important;padding:0 12px 20px!important}
+.arya-overlay-view[hidden]{display:none!important}
+.view-topbar{height:64px!important;flex-shrink:0!important;display:grid!important;grid-template-columns:42px 1fr 42px!important;align-items:center!important;padding:0 3px!important;background:transparent!important}
+.view-topbar .view-back{width:42px!important;height:42px!important;border-radius:50%!important;border:1px solid rgba(127,177,237,.3)!important;background:rgba(255,255,255,.74)!important;color:#1640a9!important;font-size:30px!important;line-height:1!important;box-shadow:0 4px 12px rgba(60,120,200,.12)!important}
+.view-topbar h2{justify-self:center!important;margin:0!important;font-size:21px!important;font-weight:750!important;color:#18378e!important}
+.view-top-spacer{width:42px!important}
+.settings-list{width:100%!important;max-width:560px!important;margin:8px auto 0!important;display:flex!important;flex-direction:column!important;gap:7px!important;padding:0 0 12px!important}
+.settings-card{width:100%!important;min-height:66px!important;display:flex!important;align-items:center!important;gap:12px!important;text-align:left!important;padding:10px 13px!important;border-radius:20px!important;background:rgba(255,255,255,.68)!important;border:1px solid rgba(123,176,239,.26)!important;box-shadow:0 4px 11px rgba(62,117,205,.12)!important;color:#152f91!important;backdrop-filter:blur(14px)!important}
+.settings-card>span:nth-child(2){flex:1!important;display:flex!important;flex-direction:column!important;gap:3px!important}
+.settings-card strong{font-size:15px!important;color:#152f91!important;font-weight:750!important}
+.settings-card small{font-size:12px!important;color:#24478f!important}
+.settings-card>b{font-size:25px!important;font-weight:400!important;color:#1b48b1!important}
+.settings-icon{width:42px!important;height:42px!important;flex-shrink:0!important;border-radius:14px!important;background:rgba(225,240,255,.84)!important;display:grid!important;place-items:center!important;color:#193eb1!important}
+.settings-icon svg{width:24px!important;height:24px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important}
+.settings-highlight{border:1.5px solid #42dcff!important;box-shadow:0 0 14px rgba(49,208,255,.2)!important}
+.settings-card[onclick="clearChat()"]{display:none!important}
+
+/* ARYA Brain — dark neon panel with holographic neural illustration */
+.arya-brain-view{position:fixed!important;inset:0!important;z-index:35!important;display:flex!important;flex-direction:column!important;overflow-y:auto!important;overscroll-behavior:contain!important;padding:12px 14px max(16px,env(safe-area-inset-bottom))!important;background:radial-gradient(ellipse at 50% 36%,#0a2b65 0%,#061632 58%,#020919 100%)!important;color:#bfeaff!important}
+.arya-brain-view[hidden]{display:none!important}
+.brain-topbar{height:56px!important;flex-shrink:0!important;display:grid!important;grid-template-columns:42px 1fr 42px!important;align-items:center!important;border-bottom:1px solid rgba(48,160,255,.28)!important;padding-bottom:8px!important}
+.brain-topbar .view-back{width:42px!important;height:42px!important;border-radius:50%!important;border:1px solid rgba(32,168,255,.65)!important;background:rgba(4,28,72,.7)!important;color:#c9f3ff!important;font-size:30px!important;box-shadow:0 0 18px rgba(18,152,255,.35)!important}
+.brain-topbar>div{justify-self:center!important;font-size:21px!important;letter-spacing:1px!important;color:#c8ecff!important;font-weight:750!important}
+.brain-topbar>span{justify-self:end!important;color:#4bd4ff!important;font-size:23px!important}
+.brain-tagline{text-align:center!important;font-size:13px!important;color:#d1ecff!important;margin:7px 0 8px!important}
+.brain-core-scene{height:clamp(270px,36vh,350px)!important;flex-shrink:0!important;position:relative!important;display:grid!important;place-items:center!important;overflow:hidden!important}
+.brain-network{position:absolute!important;inset:10px!important;background-image:radial-gradient(circle,rgba(64,192,255,.8) 1px,transparent 2px)!important;background-size:30px 30px!important;opacity:.24!important}
+.arya-brain-view .core{width:min(62vw,230px)!important;height:min(62vw,230px)!important;position:relative!important;display:grid!important;place-items:center!important;background:radial-gradient(circle,#0d50a8,#08255a 65%,transparent 72%)!important;border-radius:50%!important;box-shadow:0 0 52px rgba(20,139,255,.5)!important}
+.arya-brain-view .core-ring{position:absolute!important;inset:-25px!important;border:2px solid rgba(45,184,255,.45)!important;border-radius:50%!important;box-shadow:0 0 24px #1f8eff!important;animation:aryaOrbRing 9s linear infinite!important}
+.arya-brain-view .core-orbit{position:absolute!important;inset:-44px!important;border:1px solid rgba(60,167,255,.3)!important;border-radius:50%!important;transform:scaleY(.55)!important}
+.arya-brain-view .core-glow{width:150px!important;height:150px!important;border-radius:50%!important;background:radial-gradient(circle,rgba(53,193,255,.4),rgba(33,89,255,.15),transparent 72%)!important}
+.arya-brain-view .core-center{display:none!important}
+.brain-hologram{width:min(55vw,205px)!important;height:auto!important;position:relative!important;z-index:3!important;overflow:visible!important;filter:drop-shadow(0 0 9px #19caff) drop-shadow(0 0 20px #178bff)!important}
+.brain-outline{fill:rgba(13,97,235,.12)!important;stroke:#5be2ff!important;stroke-width:4!important;stroke-linecap:round!important;stroke-linejoin:round!important}
+.brain-lines{fill:none!important;stroke:#39bfff!important;stroke-width:3!important;stroke-linecap:round!important;stroke-linejoin:round!important;opacity:.85!important}
+.brain-learning-card{display:flex!important;align-items:center!important;gap:12px!important;padding:14px!important;border:1px solid rgba(37,177,255,.65)!important;border-radius:20px!important;background:linear-gradient(125deg,rgba(5,28,70,.88),rgba(9,48,105,.75))!important;box-shadow:0 0 19px rgba(23,152,255,.24)!important;flex-shrink:0!important}
+.brain-learning-card>div:nth-child(2){flex:1!important;display:flex!important;flex-direction:column!important;gap:5px!important}
+.brain-learning-card strong{color:#d9f4ff!important;font-size:15px!important}
+.brain-learning-card small{color:#88c9ff!important;font-size:11px!important}
+.brain-activity-ring{width:40px!important;height:40px!important;border:4px solid #1689ff!important;border-right-color:#45d7ff!important;border-radius:50%!important;box-shadow:0 0 12px #1689ff!important;animation:aryaOrbRing 4s linear infinite!important}
+.brain-wave{color:#48cfff!important;font-size:21px!important}
+.brain-metric-grid{display:grid!important;grid-template-columns:repeat(2,1fr)!important;gap:8px!important;margin:11px 0!important;flex-shrink:0!important}
+.brain-metric{border:1px solid rgba(49,161,255,.42)!important;background:rgba(4,25,63,.74)!important;border-radius:17px!important;padding:12px!important;display:flex!important;flex-direction:column!important;gap:5px!important}
+.brain-metric span{font-size:11px!important;color:#70c7ff!important}
+.brain-metric strong{font-size:12px!important;color:#d2edff!important}
+.brain-evolution{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:3px!important;padding:10px 7px!important;border:1px solid rgba(27,128,230,.55)!important;border-radius:17px!important;background:rgba(6,25,61,.8)!important;flex-shrink:0!important;margin-top:1px!important}
+.evolution-stage{display:flex!important;flex-direction:column!important;align-items:center!important;gap:5px!important}
+.evo-core{width:34px!important;height:34px!important;border-radius:50%!important;display:grid!important;place-items:center!important;border:1px solid #36aaff!important;color:#8de6ff!important;background:radial-gradient(circle,#1b7fff,#071d51)!important;box-shadow:0 0 12px #147dff!important;font-weight:800!important}
+.evo-core.advanced{box-shadow:0 0 22px #31caff!important}
+.evo-core.ultimate{box-shadow:0 0 27px #a24dff!important;background:radial-gradient(circle,#bb75ff,#1648d9)!important}
+.evolution-stage small{font-size:9px!important;color:#8fd6ff!important}
+@keyframes aryaOrbFloat{50%{transform:translateY(-8px)}}
+@keyframes aryaOrbRing{to{transform:rotate(360deg)}}
+@keyframes aryaOrbListen{50%{transform:scale(1.05);box-shadow:0 0 0 15px rgba(99,195,255,.2),0 0 65px rgba(42,133,255,.65)}}
+@media(max-width:430px){
+ .arya-main-header{height:66px!important;padding:0 12px!important}
+ .brand-logo{width:38px!important;height:42px!important}
+ .brand-name{font-size:19px!important}
+ .chat .welcome{margin-top:14vh!important;width:72%!important;max-width:320px!important}
+ .arya-composer-footer{padding-left:9px!important;padding-right:9px!important}
+ .composer-plus,.action-btn{width:38px!important;height:38px!important;min-width:38px!important}
+ .settings-card{min-height:63px!important}
+ .settings-icon{width:40px!important;height:40px!important}
+ .brain-core-scene{height:33vh!important}
+ .arya-brain-view .core{width:min(62vw,220px)!important;height:min(62vw,220px)!important}
+ .brain-evolution{padding:8px 4px!important}
+}
+
 </style>
  
 
