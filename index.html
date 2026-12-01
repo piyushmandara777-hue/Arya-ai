@@ -846,6 +846,13 @@ body,body::before,body::after,.arya-main-header,.settings-card,.settings-info-bo
 @media(max-width:520px){.history-row{gap:4px}.history-row button{padding:6px 7px;font-size:10px;border-radius:9px}.history-row .history-item{font-size:12px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
+
+/* Fix: persistent bottom Chat/Voice navigation */
+.arya-bottom-nav{display:flex;align-items:center;justify-content:center;gap:10px;padding:7px 12px calc(8px + env(safe-area-inset-bottom));background:rgba(245,250,255,.92);border-top:1px solid rgba(112,165,220,.22);backdrop-filter:blur(18px);z-index:5;flex-shrink:0}
+.arya-bottom-nav button{flex:1;max-width:260px;display:flex;align-items:center;justify-content:center;gap:9px;min-height:44px;border:1px solid rgba(115,167,225,.24);border-radius:16px;background:rgba(255,255,255,.72);color:#24539a;font-weight:650;letter-spacing:.2px;box-shadow:0 3px 12px rgba(48,112,180,.08)}
+.arya-bottom-nav button.active{background:linear-gradient(135deg,#2578f5,#49b8f4);border-color:transparent;color:#fff;box-shadow:0 5px 18px rgba(39,122,232,.24)}
+.arya-bottom-nav svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:480px){.arya-bottom-nav{gap:8px;padding-left:10px;padding-right:10px}.arya-bottom-nav button{min-height:42px;border-radius:14px}}
 </style>
  
 
@@ -973,6 +980,11 @@ body,body::before,body::after,.arya-main-header,.settings-card,.settings-info-bo
   <button type="button" class="action-btn voice-mode-btn" onclick="openVoiceMode()" title="Voice Mode" aria-label="Voice Mode"><svg viewBox="0 0 24 24"><path d="M3 10v4M7 6v12M11 3v18M15 7v10M19 10v4"/></svg></button>
  </div><div class="composer-meta"><span id="languageStatus">MIC: HINDI</span><span>ARYA AI · AI responses may occasionally be inaccurate</span></div>
 </div></footer>
+<nav class="arya-bottom-nav" id="aryaBottomNav" aria-label="Main navigation">
+ <button type="button" id="bottomChatButton" class="active" onclick="bottomNavChat()" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 5.5h16v11H9l-5 3v-14Z"/><path d="M8 9h8M8 12.5h5"/></svg><span>Chat</span></button>
+ <button type="button" id="bottomVoiceButton" onclick="bottomNavVoice()" aria-label="Open Voice Mode"><svg viewBox="0 0 24 24"><path d="M3 10v4M7 6v12M11 3v18M15 7v10M19 10v4"/></svg><span>Voice</span></button>
+</nav>
+
 <section id="settingsView" class="arya-overlay-view" hidden>
  <div class="view-topbar"><button type="button" onclick="backToChat()" class="view-back" aria-label="Back">‹</button><h2>Settings</h2><span class="view-top-spacer"></span></div>
  <div class="settings-list">
@@ -2203,6 +2215,19 @@ function openChatHistory(){document.getElementById("settingsView").hidden=true;t
 function openSettings(){document.getElementById("learningView").hidden=true;document.getElementById("memoryView").hidden=true;document.getElementById("brainView").hidden=true;document.getElementById("voiceModeView").hidden=true;document.getElementById("settingsView").hidden=false;document.getElementById("settingsMessage").hidden=true;document.getElementById("voiceSettingsPanel").hidden=true;}
 function backToSettings(){document.getElementById("learningView").hidden=true;document.getElementById("memoryView").hidden=true;document.getElementById("settingsView").hidden=false;}
 function backToChat(){document.getElementById("settingsView").hidden=true;document.getElementById("learningView").hidden=true;document.getElementById("memoryView").hidden=true;document.getElementById("voiceModeView").hidden=true;document.getElementById("brainView").hidden=true;document.getElementById("voiceSettingsPanel").hidden=true;}
+
+function bottomNavChat(){
+ closeVoiceMode();backToChat();
+ const nav=document.getElementById("aryaBottomNav");if(nav)nav.hidden=false;
+ document.getElementById("bottomChatButton")?.classList.add("active");document.getElementById("bottomChatButton")?.setAttribute("aria-current","page");
+ document.getElementById("bottomVoiceButton")?.classList.remove("active");document.getElementById("bottomVoiceButton")?.removeAttribute("aria-current");
+}
+function bottomNavVoice(){
+ document.getElementById("bottomVoiceButton")?.classList.add("active");document.getElementById("bottomVoiceButton")?.setAttribute("aria-current","page");
+ document.getElementById("bottomChatButton")?.classList.remove("active");document.getElementById("bottomChatButton")?.removeAttribute("aria-current");
+ openVoiceMode();
+}
+
 function openVoiceMode(){
  const view=document.getElementById("voiceModeView");view.hidden=false;voiceModeActive=true;voiceEnabled=true;
  const orb=document.getElementById("voiceOrb");if(orb)orb.classList.remove("speaking","listening");
