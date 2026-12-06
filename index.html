@@ -2154,7 +2154,7 @@ function renderCodeQualityReport(container, meta){
   let state="Static checks reviewed";
   let stateClass="warning";
   if(failed){state="Syntax issues found";stateClass="failed";}
-  else if(checks.length && !warnings.length && unsupported===0){state="Static checks passed";stateClass="";}
+  else if(checks.length && !warnings.length && unsupported===0){state="Static syntax checks passed";stateClass="";}
   const head=document.createElement("div");head.className="code-quality-head";
   const title=document.createElement("div");title.className="code-quality-title";title.textContent="Code Quality Report";
   const badge=document.createElement("span");badge.className="code-quality-status"+(stateClass?" "+stateClass:"");badge.textContent=state;
@@ -2187,6 +2187,17 @@ function renderCodeQualityReport(container, meta){
   if(edge && Array.isArray(edge.results)){
     addDetails("Edge-case review hints (not executed)",edge.results.map(item=>
       (item.id||"Scenario")+": "+(item.evidenceFound?"code marker found":"not confirmed")+" · "+(item.executionStatus||"not run")
+    ));
+  }
+  const universal=meta.universalReviewPlan;
+  if(universal && Array.isArray(universal.areas)){
+    const notVerified=universal.areas.filter(item=>item.status!=="verified").length;
+    const reviewSummary=document.createElement("div");
+    reviewSummary.className="code-quality-summary";
+    reviewSummary.textContent="Universal review: "+universal.areas.length+" areas · "+notVerified+" not yet verified";
+    report.appendChild(reviewSummary);
+    addDetails("Universal code review checklist (not automatically verified)",universal.areas.map(item=>
+      (item.label||item.id)+": NOT VERIFIED — "+(item.reviewQuestion||"Review required")
     ));
   }
   addDetails("Warnings",warnings);
