@@ -1525,16 +1525,24 @@ function updateLanguageUI(){
 }
 
 function appendInlineMarkdown(parent,text){
- const pattern=/\\[([^\\]]+)\\]\\((https?:\\/\\/[^\\s)]+)\\)|\\*\\*([^*]+)\\*\\*|`([^`]+)`|\\*([^*]+)\\*/g;
+ const pattern=/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|\*\*([^*]+)\*\*|\x60([^\x60]+)\x60|\*([^*]+)\*/g;
  let cursor=0,match;
  while((match=pattern.exec(text))){
   if(match.index>cursor) parent.appendChild(document.createTextNode(text.slice(cursor,match.index)));
   if(match[1]){
-   try{const url=new URL(match[2]);if(url.protocol==="https:"||url.protocol==="http:"){const link=document.createElement("a");link.href=url.href;link.textContent=match[1];link.target="_blank";link.rel="noopener noreferrer";parent.appendChild(link);}else parent.appendChild(document.createTextNode(match[0]));}
-   catch(error){parent.appendChild(document.createTextNode(match[0]));}
-  }else if(match[3]){const strong=document.createElement("strong");strong.textContent=match[3];parent.appendChild(strong);}
-  else if(match[4]){const code=document.createElement("code");code.className="inline-code";code.textContent=match[4];parent.appendChild(code);}
-  else if(match[5]){const em=document.createElement("em");em.textContent=match[5];parent.appendChild(em);}
+   try{
+    const url=new URL(match[2]);
+    if(url.protocol==="https:"||url.protocol==="http:"){
+     const link=document.createElement("a");link.href=url.href;link.textContent=match[1];link.target="_blank";link.rel="noopener noreferrer";parent.appendChild(link);
+    }else parent.appendChild(document.createTextNode(match[0]));
+   }catch(error){parent.appendChild(document.createTextNode(match[0]));}
+  }else if(match[3]){
+   const strong=document.createElement("strong");strong.textContent=match[3];parent.appendChild(strong);
+  }else if(match[4]){
+   const code=document.createElement("code");code.className="inline-code";code.textContent=match[4];parent.appendChild(code);
+  }else if(match[5]){
+   const em=document.createElement("em");em.textContent=match[5];parent.appendChild(em);
+  }
   cursor=pattern.lastIndex;
  }
  if(cursor<text.length) parent.appendChild(document.createTextNode(text.slice(cursor)));
@@ -1547,13 +1555,17 @@ function appendMarkdownBlocks(parent,text){
   const heading=trimmed.match(/^(#{1,3})\s+(.+)$/);
   if(heading){closeList();const h=document.createElement("h"+heading[1].length);appendInlineMarkdown(h,heading[2]);parent.appendChild(h);continue;}
   const bullet=trimmed.match(/^[-*+]\s+(.+)$/),numbered=trimmed.match(/^\d+[.)]\s+(.+)$/);
-  if(bullet||numbered){const type=bullet?"ul":"ol";if(!list||listType!==type){closeList();list=document.createElement(type);listType=type;parent.appendChild(list);}const li=document.createElement("li");appendInlineMarkdown(li,(bullet||numbered)[1]);list.appendChild(li);continue;}
+  if(bullet||numbered){
+   const type=bullet?"ul":"ol";
+   if(!list||listType!==type){closeList();list=document.createElement(type);listType=type;parent.appendChild(list);}
+   const li=document.createElement("li");appendInlineMarkdown(li,(bullet||numbered)[1]);list.appendChild(li);continue;
+  }
   closeList();const paragraph=document.createElement("p");appendInlineMarkdown(paragraph,trimmed);parent.appendChild(paragraph);
  }
 }
 function renderAssistantMarkdown(container,source){
  container.replaceChildren();const text=String(source||"").replace(/\r\n/g,"\n");
- const codePattern=/```([a-zA-Z0-9_-]*)\s*\n([\s\S]*?)```/g;let cursor=0,match;
+ const codePattern=/\x60{3}([a-zA-Z0-9_-]*)\s*\n([\s\S]*?)\x60{3}/g;let cursor=0,match;
  while((match=codePattern.exec(text))){
   if(match.index>cursor){const block=document.createElement("div");block.className="markdown-block";appendMarkdownBlocks(block,text.slice(cursor,match.index));container.appendChild(block);}
   const wrap=document.createElement("div");wrap.className="code-block-wrap";
@@ -1574,7 +1586,7 @@ function addMessage(text,type){
   const content=document.createElement("div");content.className="assistant-content";renderAssistantMarkdown(bubble,text);content.appendChild(bubble);
   const toolbar=document.createElement("div");toolbar.className="assistant-toolbar";
   const copy=document.createElement("button");copy.type="button";copy.textContent="Copy";
-  copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(String(text||""));copy.textContent="Copied";}catch(error){copy.textContent="Copy unavailable";}setTimeout(()=>{copy.textContent="Copy";},1500);});
+  copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(bubble.textContent||"");copy.textContent="Copied";}catch(error){copy.textContent="Copy unavailable";}setTimeout(()=>{copy.textContent="Copy";},1500);});
   toolbar.appendChild(copy);content.appendChild(toolbar);row.appendChild(content);
  }else{bubble.textContent=text;row.appendChild(bubble);}
  chat.appendChild(row);mainArea.scrollTop=mainArea.scrollHeight;return bubble;
