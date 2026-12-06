@@ -1094,6 +1094,22 @@ body::after{display:none!important}
 .code-block-wrap{background:#202b48!important;border:1px solid rgba(67,88,143,.25)!important;box-shadow:0 8px 22px rgba(45,62,113,.12)!important}
 .code-block-header{background:#2b385a!important;color:#e7edff!important}.code-block-header button{background:#465780!important;color:#fff!important;border-color:#63749f!important}.code-block-wrap pre{color:#edf2ff!important}
 .assistant-toolbar button{background:rgba(255,255,255,.75)!important;color:#586b9c!important;border-color:rgba(108,133,190,.2)!important}
+.code-quality-report{margin:10px 0 4px;padding:12px 13px;border:1px solid rgba(105,139,204,.22);border-radius:14px;background:rgba(246,249,255,.82);color:#31466f;font-size:12px;line-height:1.45}
+.code-quality-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px}
+.code-quality-title{font-weight:750;font-size:13px;color:#294477}
+.code-quality-status{font-size:10px;font-weight:750;border-radius:999px;padding:4px 8px;background:#e7f5ed;color:#237447}
+.code-quality-status.warning{background:#fff3df;color:#99600b}
+.code-quality-status.failed{background:#fdebed;color:#a42f40}
+.code-quality-summary{color:#52678d;margin:4px 0}
+.code-quality-report details{margin-top:7px;border-top:1px solid rgba(105,139,204,.16);padding-top:7px}
+.code-quality-report summary{cursor:pointer;font-weight:650;color:#405b8b}
+.code-quality-list{margin:6px 0 0;padding-left:18px;color:#53688e}
+.code-quality-list li{margin:3px 0;overflow-wrap:anywhere}
+.code-quality-caveat{margin-top:8px;color:#71809b;font-size:10px}
+body[data-arya-theme="midnight"] .code-quality-report{background:rgba(13,34,62,.88);border-color:rgba(50,157,238,.32);color:#cdeaff}
+body[data-arya-theme="midnight"] .code-quality-title,body[data-arya-theme="midnight"] .code-quality-report summary{color:#a9e5ff}
+body[data-arya-theme="midnight"] .code-quality-summary,body[data-arya-theme="midnight"] .code-quality-list,body[data-arya-theme="midnight"] .code-quality-caveat{color:#9fc4e3}
+
 .welcome-suggestions button{background:rgba(255,255,255,.66)!important;color:#4c5e85!important;border:1px solid rgba(120,148,207,.2)!important;border-radius:17px!important;box-shadow:0 5px 18px rgba(62,90,153,.055)!important;backdrop-filter:blur(14px)!important;transition:transform .2s ease,box-shadow .2s ease,background .2s ease!important}
 .welcome-suggestions button:hover{background:rgba(255,255,255,.95)!important;border-color:rgba(100,125,225,.34)!important;transform:translateY(-2px)!important;box-shadow:0 11px 25px rgba(62,90,153,.12)!important}
 .arya-composer-footer{background:linear-gradient(180deg,rgba(244,247,255,0),rgba(244,247,255,.88) 35%,rgba(244,247,255,.96))!important}
@@ -2123,6 +2139,65 @@ function showSources(parent,sources){
 function stopMessageGeneration(){
   if(activeChatAbortController) activeChatAbortController.abort();
 }
+function renderCodeQualityReport(container, meta){
+  if(!container || !meta || meta.assessed !== true) return;
+  const report=document.createElement("section");
+  report.className="code-quality-report";
+  report.setAttribute("aria-label","Code quality report");
+  const checks=Array.isArray(meta.checks)?meta.checks:[];
+  const supported=checks.filter(item=>item && item.supported===true);
+  const passed=supported.filter(item=>item.passed===true).length;
+  const failed=supported.filter(item=>item.passed===false).length;
+  const unsupported=checks.filter(item=>!item || item.supported===false).length;
+  const warnings=Array.isArray(meta.warnings)?meta.warnings:[];
+  const runtimeExecuted=meta.runtimeExecuted===true;
+  let state="Static checks reviewed";
+  let stateClass="warning";
+  if(failed){state="Syntax issues found";stateClass="failed";}
+  else if(checks.length && !warnings.length && unsupported===0){state="Static checks passed";stateClass="";}
+  const head=document.createElement("div");head.className="code-quality-head";
+  const title=document.createElement("div");title.className="code-quality-title";title.textContent="Code Quality Report";
+  const badge=document.createElement("span");badge.className="code-quality-status"+(stateClass?" "+stateClass:"");badge.textContent=state;
+  head.append(title,badge);report.appendChild(head);
+  const summary=document.createElement("div");summary.className="code-quality-summary";
+  summary.textContent=checks.length
+    ? checks.map(item=>item.language||"unknown").join(", ")+" · "+passed+" passed · "+failed+" failed · "+unsupported+" unsupported"
+    : "No fenced code blocks were detected for syntax checking.";
+  report.appendChild(summary);
+  const addDetails=(label,items)=>{
+    if(!items.length)return;
+    const details=document.createElement("details");
+    const summaryEl=document.createElement("summary");summaryEl.textContent=label;
+    const list=document.createElement("ul");list.className="code-quality-list";
+    items.forEach(value=>{const li=document.createElement("li");li.textContent=String(value);list.appendChild(li);});
+    details.append(summaryEl,list);report.appendChild(details);
+  };
+  addDetails("Language checks",checks.map(item=>{
+    const lang=item.language||"Unknown";
+    const result=item.supported===false?"Not supported":item.passed===true?"Passed":item.passed===false?"Failed":"Not run";
+    return lang+": "+result+(item.message?" — "+item.message:"");
+  }));
+  const coverage=meta.requirementCoverage;
+  if(coverage && Array.isArray(coverage.results)){
+    addDetails("Requested feature evidence (heuristic only)",coverage.results.map(item=>
+      (item.label||item.id)+": "+(item.status==="evidence_found"?"evidence found":"not confirmed")
+    ));
+  }
+  const edge=meta.edgeCaseCoverage;
+  if(edge && Array.isArray(edge.results)){
+    addDetails("Edge-case review hints (not executed)",edge.results.map(item=>
+      (item.id||"Scenario")+": "+(item.evidenceFound?"code marker found":"not confirmed")+" · "+(item.executionStatus||"not run")
+    ));
+  }
+  addDetails("Warnings",warnings);
+  const caveat=document.createElement("div");caveat.className="code-quality-caveat";
+  caveat.textContent=runtimeExecuted
+    ?"Runtime execution was reported by the backend; check the specific test details separately."
+    :"Static checks only. ARYA did not execute this code. Passing syntax checks does not prove the app works.";
+  report.appendChild(caveat);
+  container.appendChild(report);
+}
+
 async function readAryaEventStream(response, onDelta){
   const reader=response.body.getReader();
   const decoder=new TextDecoder();
@@ -2205,6 +2280,7 @@ async function sendMessage(textFromMic){
     const answer = data.reply || data.response || data.message || "मुझे जवाब नहीं मिला।";
     typingBubble.classList.remove("typing");
     renderAssistantMarkdown(typingBubble,answer);
+    renderCodeQualityReport(typingBubble.parentElement,data.codeQualityMeta);
     showSources(typingBubble.parentElement,data.sources);
     addFeedbackControls(typingBubble.parentElement,text,answer);
     showMemoryProposals(typingBubble.parentElement,data.memoryProposals,accessToken);
