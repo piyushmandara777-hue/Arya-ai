@@ -2203,7 +2203,7 @@ function startListening(autoRestart=false){
   core.classList.remove("orb-listening");
 
   if(!isSending) setStatus("Systems ready. Awaiting your command.");
-  if(voiceModeActive && !isSending && !(window.speechSynthesis&&window.speechSynthesis.speaking)) restartVoiceListening();
+  if(voiceModeActive && !voiceMicPaused && !isSending && !(window.speechSynthesis&&window.speechSynthesis.speaking)) restartVoiceListening();
  };
 
  try{
