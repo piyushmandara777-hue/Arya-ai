@@ -1664,10 +1664,11 @@ function addMessage(text,type){
  if(type==="bot"){
   const content=document.createElement("div");content.className="assistant-content";renderAssistantMarkdown(bubble,text);content.appendChild(bubble);
   const toolbar=document.createElement("div");toolbar.className="assistant-toolbar";
+  const currentReply=()=>bubble.textContent||String(text||"");
   const action=(glyph,label,fn)=>{const b=document.createElement("button");b.type="button";b.title=label;b.setAttribute("aria-label",label);b.textContent=glyph;b.addEventListener("click",fn);toolbar.appendChild(b);};
-  action("⧉","Copy response",async()=>{try{await aryaCopy(String(text||""));aryaToast("Copied to clipboard");}catch(e){aryaToast("Copy unavailable");}});
-  action("↗","Share response",async()=>{try{if(navigator.share)await navigator.share({title:"ARYA AI response",text:String(text||"")});else{await aryaCopy(String(text||""));aryaToast("Copied. You can share it now.");}}catch(e){if(e.name!=="AbortError")aryaToast("Share unavailable");}});
-  action("◖))","Listen to response",()=>speak(String(text||"")));
+  action("⧉","Copy response",async()=>{try{await aryaCopy(currentReply());aryaToast("Copied to clipboard");}catch(e){aryaToast("Copy unavailable");}});
+  action("↗","Share response",async()=>{try{if(navigator.share)await navigator.share({title:"ARYA AI response",text:currentReply()});else{await aryaCopy(currentReply());aryaToast("Copied. You can share it now.");}}catch(e){if(e.name!=="AbortError")aryaToast("Share unavailable");}});
+  action("◖))","Listen to response",()=>speak(currentReply()));
   content.appendChild(toolbar);row.appendChild(content);
  }else{bubble.textContent=text;row.appendChild(bubble);}
  chat.appendChild(row);mainArea.scrollTop=mainArea.scrollHeight;return bubble;
