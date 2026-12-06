@@ -1030,6 +1030,29 @@ body::before,body::after{display:none!important}
   .arya-composer-footer .composer-meta{font-size:9px!important}
 }
 
+
+/* Rich assistant response rendering */
+.chat .assistant-content{width:100%;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.chat .assistant-content .bubble{width:100%;max-width:100%!important;padding:2px 0!important}
+.markdown-block p{margin:0 0 12px;line-height:1.75}
+.markdown-block p:last-child{margin-bottom:0}
+.markdown-block h1,.markdown-block h2,.markdown-block h3{margin:17px 0 9px;color:#f4f4f5;line-height:1.3}
+.markdown-block h1{font-size:22px}.markdown-block h2{font-size:19px}.markdown-block h3{font-size:16px}
+.markdown-block ul,.markdown-block ol{margin:7px 0 14px;padding-left:24px}
+.markdown-block li{padding-left:3px;margin:5px 0;line-height:1.65}
+.markdown-block a{color:#75b9ff;text-decoration:underline;text-underline-offset:2px}
+.inline-code{padding:2px 6px;border-radius:5px;background:#343434;color:#f0abfc;font-family:ui-monospace,monospace;font-size:.92em}
+.code-block-wrap{width:100%;margin:8px 0 13px;border:1px solid #424242;border-radius:12px;overflow:hidden;background:#171717}
+.code-block-header{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;background:#2a2a2a;color:#bdbdc3;font-size:11px}
+.code-block-header button,.assistant-toolbar button{border:1px solid #4a4a4a;border-radius:7px;background:#303030;color:#e4e4e7;padding:5px 9px;font-size:11px}
+.code-block-wrap pre{margin:0;padding:14px;overflow-x:auto;white-space:pre;color:#e4e4e7;font:12px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace}
+.assistant-toolbar{display:flex;gap:7px;opacity:.8}
+.assistant-toolbar button{padding:4px 9px}
+.welcome-suggestions{width:100%;max-width:690px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px auto 0}
+.welcome-suggestions button{min-height:54px;padding:12px 14px;text-align:left;border:1px solid #3d3d3d;border-radius:13px;background:#282828;color:#e4e4e7;font-size:13px}
+.welcome-suggestions button:hover{background:#303030;border-color:#5a5a5a}
+@media(max-width:800px){.welcome-suggestions{grid-template-columns:1fr 1fr;gap:8px}.welcome-suggestions button{font-size:12px;min-height:50px;padding:10px}}
+
 </style>
  
 
@@ -1501,28 +1524,72 @@ function updateLanguageUI(){
  }
 }
 
-function addMessage(text,type){
- const welcome = document.getElementById("welcome");
- if(welcome) welcome.remove();
-
- const row = document.createElement("div");
- row.className = "message " + type;
-
- if(type === "bot"){
-  const avatar = document.createElement("div");
-  avatar.className = "avatar";
-  avatar.textContent = "A";
-  row.appendChild(avatar);
+function appendInlineMarkdown(parent,text){
+ const pattern=/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|\*\*([^*]+)\*\*|\x60([^\x60]+)\x60|\*([^*]+)\*/g;
+ let cursor=0,match;
+ while((match=pattern.exec(text))){
+  if(match.index>cursor) parent.appendChild(document.createTextNode(text.slice(cursor,match.index)));
+  if(match[1]){
+   try{
+    const url=new URL(match[2]);
+    if(url.protocol==="https:"||url.protocol==="http:"){
+     const link=document.createElement("a");link.href=url.href;link.textContent=match[1];link.target="_blank";link.rel="noopener noreferrer";parent.appendChild(link);
+    }else parent.appendChild(document.createTextNode(match[0]));
+   }catch(error){parent.appendChild(document.createTextNode(match[0]));}
+  }else if(match[3]){
+   const strong=document.createElement("strong");strong.textContent=match[3];parent.appendChild(strong);
+  }else if(match[4]){
+   const code=document.createElement("code");code.className="inline-code";code.textContent=match[4];parent.appendChild(code);
+  }else if(match[5]){
+   const em=document.createElement("em");em.textContent=match[5];parent.appendChild(em);
+  }
+  cursor=pattern.lastIndex;
  }
-
- const bubble = document.createElement("div");
- bubble.className = "bubble";
- bubble.textContent = text;
- row.appendChild(bubble);
-
- chat.appendChild(row);
- mainArea.scrollTop = mainArea.scrollHeight;
- return bubble;
+ if(cursor<text.length) parent.appendChild(document.createTextNode(text.slice(cursor)));
+}
+function appendMarkdownBlocks(parent,text){
+ const lines=String(text||"").split("\n");let list=null,listType="";
+ const closeList=()=>{list=null;listType="";};
+ for(const line of lines){
+  const trimmed=line.trim();if(!trimmed){closeList();continue;}
+  const heading=trimmed.match(/^(#{1,3})\s+(.+)$/);
+  if(heading){closeList();const h=document.createElement("h"+heading[1].length);appendInlineMarkdown(h,heading[2]);parent.appendChild(h);continue;}
+  const bullet=trimmed.match(/^[-*+]\s+(.+)$/),numbered=trimmed.match(/^\d+[.)]\s+(.+)$/);
+  if(bullet||numbered){
+   const type=bullet?"ul":"ol";
+   if(!list||listType!==type){closeList();list=document.createElement(type);listType=type;parent.appendChild(list);}
+   const li=document.createElement("li");appendInlineMarkdown(li,(bullet||numbered)[1]);list.appendChild(li);continue;
+  }
+  closeList();const paragraph=document.createElement("p");appendInlineMarkdown(paragraph,trimmed);parent.appendChild(paragraph);
+ }
+}
+function renderAssistantMarkdown(container,source){
+ container.replaceChildren();const text=String(source||"").replace(/\r\n/g,"\n");
+ const codePattern=/\x60{3}([a-zA-Z0-9_-]*)\s*\n([\s\S]*?)\x60{3}/g;let cursor=0,match;
+ while((match=codePattern.exec(text))){
+  if(match.index>cursor){const block=document.createElement("div");block.className="markdown-block";appendMarkdownBlocks(block,text.slice(cursor,match.index));container.appendChild(block);}
+  const wrap=document.createElement("div");wrap.className="code-block-wrap";
+  const header=document.createElement("div");header.className="code-block-header";
+  const language=document.createElement("span");language.textContent=match[1]||"code";
+  const copy=document.createElement("button");copy.type="button";copy.textContent="Copy code";const codeText=match[2].replace(/\n$/,"");
+  copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(codeText);copy.textContent="Copied";}catch(error){copy.textContent="Copy unavailable";}setTimeout(()=>{copy.textContent="Copy code";},1500);});
+  header.append(language,copy);const pre=document.createElement("pre"),code=document.createElement("code");code.textContent=codeText;pre.appendChild(code);wrap.append(header,pre);container.appendChild(wrap);cursor=codePattern.lastIndex;
+ }
+ if(cursor<text.length){const block=document.createElement("div");block.className="markdown-block";appendMarkdownBlocks(block,text.slice(cursor));container.appendChild(block);}
+}
+function addMessage(text,type){
+ const welcome=document.getElementById("welcome");if(welcome)welcome.remove();
+ const suggestions=document.querySelector(".welcome-suggestions");if(suggestions)suggestions.remove();
+ const row=document.createElement("div");row.className="message "+type;
+ const bubble=document.createElement("div");bubble.className="bubble";
+ if(type==="bot"){
+  const content=document.createElement("div");content.className="assistant-content";renderAssistantMarkdown(bubble,text);content.appendChild(bubble);
+  const toolbar=document.createElement("div");toolbar.className="assistant-toolbar";
+  const copy=document.createElement("button");copy.type="button";copy.textContent="Copy";
+  copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(bubble.textContent||"");copy.textContent="Copied";}catch(error){copy.textContent="Copy unavailable";}setTimeout(()=>{copy.textContent="Copy";},1500);});
+  toolbar.appendChild(copy);content.appendChild(toolbar);row.appendChild(content);
+ }else{bubble.textContent=text;row.appendChild(bubble);}
+ chat.appendChild(row);mainArea.scrollTop=mainArea.scrollHeight;return bubble;
 }
 
 async function sendReplyFeedback(buttonContainer, rating, userMessage, assistantReply, messageRow){
@@ -1968,7 +2035,7 @@ async function sendMessage(textFromMic){
     const answer = data.reply || data.response || data.message || "मुझे जवाब नहीं मिला।";
 
     typingBubble.classList.remove("typing");
-    typingBubble.textContent = answer;
+    renderAssistantMarkdown(typingBubble,answer);
 
     showSources(typingBubble.parentElement,data.sources);
     addFeedbackControls(typingBubble.parentElement,text,answer);
@@ -2096,16 +2163,27 @@ function clearChat(){
 }
 
 function showChatWelcome(){
- chat.innerHTML = "";
- const welcome = document.createElement("div");
- welcome.className = "welcome";
- welcome.id = "welcome";
- welcome.innerHTML = `
-  <strong><span class="welcome-spark">✦</span> Hello! I'm ARYA <span aria-hidden="true">👋</span></strong>
-  <span>Ask me anything...</span>
-  <small>आप हिंदी या English में बात कर सकते हैं।</small>
+ chat.innerHTML="";
+ const welcome=document.createElement("div");welcome.className="welcome";welcome.id="welcome";
+ welcome.innerHTML=`
+  <strong><span class="welcome-spark">✦</span> What can I help with?</strong>
+  <span>I'm ARYA. Ask a question or start with an idea.</span>
+  <small>आप हिंदी, English या Hinglish में बात कर सकते हैं।</small>
  `;
  chat.appendChild(welcome);
+ const suggestions=document.createElement("div");suggestions.className="welcome-suggestions";
+ const prompts=[
+  ["Explain a topic","Explain photosynthesis in easy Hinglish, step by step."],
+  ["Help me study","Help me make a simple study plan for today."],
+  ["Write something","Help me write a clear and polite email."],
+  ["Solve a problem","Help me understand a maths problem step by step."]
+ ];
+ prompts.forEach(([label,prompt])=>{
+  const button=document.createElement("button");button.type="button";button.textContent=label;
+  button.addEventListener("click",()=>{messageInput.value=prompt;messageInput.focus();messageInput.dispatchEvent(new Event("input"));});
+  suggestions.appendChild(button);
+ });
+ chat.appendChild(suggestions);
 }
 
 function renderChatMessages(messages){
