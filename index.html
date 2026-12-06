@@ -1125,6 +1125,11 @@ body,body::before,.arya-main-header,#aryaSidebar,.history-row,.message,.welcome,
 @media(max-width:520px){.arya-main-header{height:64px!important}.arya-main-header .brand-logo{width:38px!important;height:38px!important}.chat .welcome{padding:14px 10px!important}.chat .welcome strong{font-size:23px!important;letter-spacing:-.5px!important}.chat .welcome span{font-size:15px!important;line-height:1.55!important}.chat .welcome small{font-size:12px!important}.welcome-suggestions{margin-top:12px!important;gap:9px!important}.welcome-suggestions button{border-radius:15px!important;padding:11px!important}.arya-composer-footer .input-wrap{border-radius:25px!important;padding:7px 9px!important}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
+.assistant-toolbar,.assistant-rating-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-top:5px}.assistant-toolbar button,.assistant-rating-actions button{width:35px;height:33px;border:0;border-radius:9px;background:transparent;color:#71809d;font-size:17px}.assistant-toolbar button:hover,.assistant-rating-actions button:hover{background:#e8efff!important;color:#526ee2!important}.assistant-rating-actions .feedback-note{display:none}.arya-toast{position:fixed;left:50%;bottom:90px;z-index:10050;transform:translate(-50%,10px);opacity:0;padding:10px 15px;border-radius:13px;background:#263b65;color:#fff;font-size:12px;transition:.2s}.arya-toast.show{opacity:1;transform:translate(-50%,0)}
+.arya-voice-view{padding:calc(12px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom))!important;background:radial-gradient(ellipse at 50% 48%,rgba(133,173,255,.25),transparent 48%),linear-gradient(145deg,#f9fbff,#eef3ff 55%,#f6f0ff)!important}.voice-title{display:flex;flex-direction:column;align-items:center}.voice-title strong{font-size:17px;color:#344b83}.voice-title small{font-size:11px;color:#8190ae}.voice-conversation{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-between;max-width:720px;width:100%;margin:auto}.voice-last-user{text-align:center;color:#7283a6;font-size:13px;min-height:30px}.voice-orb-wrap{position:relative;flex:1;min-height:320px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;overflow:hidden}.voice-wave-field{position:absolute;width:min(84vw,430px);aspect-ratio:1;display:flex;align-items:center;justify-content:center;gap:5px;pointer-events:none;opacity:.5}.voice-wave-field i{width:4px;height:18%;border-radius:9px;background:linear-gradient(#a6baff,#5cc7eb,#b6a7ff);animation:aryaBars .7s ease-in-out infinite alternate}.voice-wave-field i:nth-child(3n){animation-delay:.2s}.voice-wave-field i:nth-child(4n){animation-delay:.3s}
+.voice-orb{z-index:1;width:min(57vw,230px);aspect-ratio:1;border:1px solid #fff;border-radius:50%;background:radial-gradient(circle at 32% 24%,#fff,#dce9ff 12%,#90b2ff 32%,#657de6 59%,#8068d8 82%,#b4a5f0);box-shadow:0 0 0 10px #809df414,0 20px 65px #5b6fd03d,inset 0 0 40px #ffffff73;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;position:relative;cursor:pointer;animation:aryaFloat 5s ease-in-out infinite}.voice-orb:before,.voice-orb:after{content:"";position:absolute;inset:-17px;border:1px solid #7394ec40;border-radius:50%;animation:aryaHalo 8s linear infinite}.voice-orb:after{inset:-32px;animation-direction:reverse}.voice-orb .orb-inner-a{font-size:58px;font-weight:850}.voice-orb strong{font-size:18px;letter-spacing:2px}.voice-orb small{font-size:9px}.voice-mode-status{font-size:15px;font-weight:700;color:#3d538e}.voice-mode-caption{max-width:320px;text-align:center;font-size:12px;color:#7c8baa;min-height:32px}.voice-orb.listening{animation:aryaListen 1.6s ease-in-out infinite}.voice-orb.speaking{animation:aryaSpeak .9s ease-in-out infinite}.voice-controls{display:flex;justify-content:center;align-items:center;gap:clamp(22px,8vw,55px);padding:14px 0}.voice-control,.voice-end-button{width:60px;height:60px;border:1px solid #758fcd33;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#ffffffbb;color:#62749e;box-shadow:0 7px 20px #3f57991a}.voice-control span,.voice-end-button span{font-size:21px}.voice-control small,.voice-end-button small{font-size:9px}.voice-control.active{background:#e7ecff;color:#536cdb}.voice-end-button{background:linear-gradient(145deg,#f36d83,#df496c);border:0;color:white}
+@keyframes aryaFloat{50%{transform:translateY(-7px)}}@keyframes aryaHalo{to{transform:rotate(360deg)}}@keyframes aryaBars{to{transform:scaleY(1.8)}}@keyframes aryaListen{50%{transform:scale(1.05);box-shadow:0 0 0 18px #7192ec24,0 20px 70px #5b6fd059}}@keyframes aryaSpeak{50%{transform:scale(1.065);box-shadow:0 0 0 24px #7d95f126,0 0 80px #6f74e76b}}
+@media(max-width:520px){.voice-orb-wrap{min-height:290px}.voice-orb{width:min(58vw,215px)}.voice-control,.voice-end-button{width:56px;height:56px}}@media(prefers-reduced-motion:reduce){.voice-orb,.voice-orb:before,.voice-orb:after,.voice-wave-field i{animation:none!important}}
 </style>
  
 
@@ -1298,8 +1303,8 @@ body,body::before,.arya-main-header,#aryaSidebar,.history-row,.message,.welcome,
  </div>
 </section>
 <section id="voiceModeView" class="arya-voice-view" hidden>
- <div class="voice-topbar"><button type="button" onclick="closeVoiceMode()" class="view-back">‹</button><div>ARYA AI</div><button type="button" class="voice-selector" onclick="selectAryaVoice()" aria-label="Voice selector">♫⌄</button></div>
- <div class="voice-orb-wrap"><div id="voiceOrb" class="voice-orb" role="img" aria-label="ARYA voice assistant orb"><span class="orb-inner-a">A</span><strong>ARYA</strong></div><div id="voiceModeStatus" class="voice-mode-status">Starting listening…</div></div>
+ <div class="voice-topbar"><button type="button" onclick="closeVoiceMode()" class="view-back" aria-label="Close voice mode">×</button><div class="voice-title"><strong>ARYA</strong><small>Voice conversation</small></div><button type="button" class="voice-selector" onclick="selectAryaVoice()" aria-label="Choose voice">♫</button></div>
+ <div class="voice-conversation"><div class="voice-last-user" id="voiceLastUser"></div><div class="voice-orb-wrap"><div class="voice-wave-field" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><button id="voiceOrb" class="voice-orb" type="button" onclick="interruptVoice()" aria-label="Tap to interrupt"><span class="orb-inner-a">A</span><strong>ARYA</strong><small>Tap to interrupt</small></button><div id="voiceModeStatus" class="voice-mode-status">Connecting…</div><div class="voice-mode-caption" id="voiceModeCaption">Start speaking. ARYA will reply out loud.</div></div><div class="voice-controls"><button type="button" id="voiceMuteButton" class="voice-control" onclick="toggleVoiceMute()"><span>Ⅱ</span><small>Pause mic</small></button><button type="button" class="voice-end-button" onclick="closeVoiceMode()"><span>×</span><small>End</small></button><button type="button" id="voiceSoundButton" class="voice-control" onclick="toggleVoiceSound()"><span>◖))</span><small>Sound on</small></button></div></div>
 </section>
 <section id="brainView" class="arya-brain-view" hidden>
  <div class="brain-topbar"><button type="button" onclick="closeBrain()" class="view-back">‹</button><div>ARYA BRAIN</div><span>▮</span></div><div class="brain-tagline">Learning · Evolving · Becoming Smarter</div>
@@ -1649,6 +1654,8 @@ function renderAssistantMarkdown(container,source){
  }
  if(cursor<text.length){const block=document.createElement("div");block.className="markdown-block";appendMarkdownBlocks(block,text.slice(cursor));container.appendChild(block);}
 }
+async function aryaCopy(value){if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(value);const x=document.createElement("textarea");x.value=value;x.style.position="fixed";x.style.opacity="0";document.body.appendChild(x);x.select();const ok=document.execCommand("copy");x.remove();if(!ok)throw Error("copy failed");}
+function aryaToast(message){let x=document.getElementById("aryaToast");if(!x){x=document.createElement("div");x.id="aryaToast";x.className="arya-toast";document.body.appendChild(x);}x.textContent=message;x.classList.add("show");clearTimeout(x._timer);x._timer=setTimeout(()=>x.classList.remove("show"),2000);}
 function addMessage(text,type){
  const welcome=document.getElementById("welcome");if(welcome)welcome.remove();
  const suggestions=document.querySelector(".welcome-suggestions");if(suggestions)suggestions.remove();
@@ -1657,9 +1664,11 @@ function addMessage(text,type){
  if(type==="bot"){
   const content=document.createElement("div");content.className="assistant-content";renderAssistantMarkdown(bubble,text);content.appendChild(bubble);
   const toolbar=document.createElement("div");toolbar.className="assistant-toolbar";
-  const copy=document.createElement("button");copy.type="button";copy.textContent="Copy";
-  copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(bubble.textContent||"");copy.textContent="Copied";}catch(error){copy.textContent="Copy unavailable";}setTimeout(()=>{copy.textContent="Copy";},1500);});
-  toolbar.appendChild(copy);content.appendChild(toolbar);row.appendChild(content);
+  const action=(glyph,label,fn)=>{const b=document.createElement("button");b.type="button";b.title=label;b.setAttribute("aria-label",label);b.textContent=glyph;b.addEventListener("click",fn);toolbar.appendChild(b);};
+  action("⧉","Copy response",async()=>{try{await aryaCopy(String(text||""));aryaToast("Copied to clipboard");}catch(e){aryaToast("Copy unavailable");}});
+  action("↗","Share response",async()=>{try{if(navigator.share)await navigator.share({title:"ARYA AI response",text:String(text||"")});else{await aryaCopy(String(text||""));aryaToast("Copied. You can share it now.");}}catch(e){if(e.name!=="AbortError")aryaToast("Share unavailable");}});
+  action("◖))","Listen to response",()=>speak(String(text||"")));
+  content.appendChild(toolbar);row.appendChild(content);
  }else{bubble.textContent=text;row.appendChild(bubble);}
  chat.appendChild(row);mainArea.scrollTop=mainArea.scrollHeight;return bubble;
 }
@@ -1717,28 +1726,12 @@ async function sendReplyFeedback(buttonContainer, rating, userMessage, assistant
   }
 }
 
-function addFeedbackControls(messageRow, userMessage, assistantReply){
-  const controls=document.createElement("div");
-  controls.className="feedback-actions";
-  const noteInput=document.createElement("textarea");
-  noteInput.className="feedback-note";
-  noteInput.rows=2;
-  noteInput.maxLength=500;
-  noteInput.placeholder="Optional: feedback ka reason (e.g. simple language, shorter answer)";
-  const helpful=document.createElement("button");
-  helpful.className="feedback-btn";
-  helpful.type="button";
-  helpful.textContent="Helpful";
-  helpful.onclick=()=>sendReplyFeedback(controls,1,userMessage,assistantReply,messageRow);
-  const notHelpful=document.createElement("button");
-  notHelpful.className="feedback-btn";
-  notHelpful.type="button";
-  notHelpful.textContent="Not helpful";
-  notHelpful.onclick=()=>sendReplyFeedback(controls,-1,userMessage,assistantReply,messageRow);
-  const status=document.createElement("span");
-  status.className="feedback-status";
-  controls.append(noteInput,helpful,notHelpful,status);
-  messageRow.appendChild(controls);
+function addFeedbackControls(messageRow,userMessage,assistantReply){
+ const controls=document.createElement("div");controls.className="feedback-actions assistant-rating-actions";
+ const noteInput=document.createElement("textarea");noteInput.className="feedback-note";noteInput.rows=2;noteInput.maxLength=500;noteInput.placeholder="Optional feedback for ARYA";
+ const helpful=document.createElement("button");helpful.className="feedback-btn";helpful.type="button";helpful.textContent="♡";helpful.title="Good response";helpful.onclick=()=>sendReplyFeedback(controls,1,userMessage,assistantReply,messageRow);
+ const notHelpful=document.createElement("button");notHelpful.className="feedback-btn";notHelpful.type="button";notHelpful.textContent="♧";notHelpful.title="Bad response";notHelpful.onclick=()=>sendReplyFeedback(controls,-1,userMessage,assistantReply,messageRow);
+ const status=document.createElement("span");status.className="feedback-status";controls.append(helpful,notHelpful,noteInput,status);messageRow.appendChild(controls);
 }
 
 async function reviewMemoryProposal(proposal, decision, status, buttons, accessToken){
@@ -2210,7 +2203,7 @@ function startListening(autoRestart=false){
   core.classList.remove("orb-listening");
 
   if(!isSending) setStatus("Systems ready. Awaiting your command.");
-  if(voiceModeActive && !isSending && !(window.speechSynthesis&&window.speechSynthesis.speaking)) restartVoiceListening();
+  if(voiceModeActive && !voiceMicPaused && !isSending && !(window.speechSynthesis&&window.speechSynthesis.speaking)) restartVoiceListening();
  };
 
  try{
@@ -2555,23 +2548,14 @@ function bottomNavVoice(){
  openVoiceMode();
 }
 
-function openVoiceMode(){
- const view=document.getElementById("voiceModeView");view.hidden=false;voiceModeActive=true;voiceEnabled=true;
- const orb=document.getElementById("voiceOrb");if(orb)orb.classList.remove("speaking","listening");
- document.getElementById("voiceModeStatus").textContent="Listening…";startListening(true);
-}
-function restartVoiceListening(){
- if(!voiceModeActive || isSending || isListening || (window.speechSynthesis&&window.speechSynthesis.speaking))return;
- if(voiceRestartTimer)clearTimeout(voiceRestartTimer);
- voiceRestartTimer=setTimeout(()=>{voiceRestartTimer=null;if(voiceModeActive&&!isSending&&!isListening)startListening(true);},450);
-}
-function closeVoiceMode(){
- voiceModeActive=false;if(voiceRestartTimer){clearTimeout(voiceRestartTimer);voiceRestartTimer=null;}
- document.getElementById("voiceModeView").hidden=true;
- if(isListening&&recognition){try{recognition.stop()}catch(e){}}
- stopSpeaking();const orb=document.getElementById("voiceOrb");if(orb)orb.classList.remove("speaking","listening");
- document.getElementById("voiceModeStatus").textContent="Ready";
-}
+let voiceMicPaused=false,voiceSoundMuted=false;
+function updateVoiceControls(){const m=document.getElementById("voiceMuteButton"),s=document.getElementById("voiceSoundButton");if(m){m.classList.toggle("active",voiceMicPaused);m.querySelector("small").textContent=voiceMicPaused?"Mic paused":"Pause mic";}if(s){s.classList.toggle("active",voiceSoundMuted);s.querySelector("small").textContent=voiceSoundMuted?"Sound off":"Sound on";}}
+function openVoiceMode(){document.getElementById("voiceModeView").hidden=false;voiceModeActive=true;voiceEnabled=true;voiceMicPaused=false;voiceSoundMuted=false;document.getElementById("voiceModeStatus").textContent="Listening…";document.getElementById("voiceModeCaption").textContent="Start speaking. ARYA will reply out loud.";updateVoiceControls();startListening(true);}
+function toggleVoiceMute(){voiceMicPaused=!voiceMicPaused;if(voiceMicPaused&&isListening&&recognition){try{recognition.stop()}catch(e){}}else if(!voiceMicPaused&&voiceModeActive&&!isSending)startListening(true);updateVoiceControls();document.getElementById("voiceModeStatus").textContent=voiceMicPaused?"Microphone paused":"Listening…";}
+function toggleVoiceSound(){voiceSoundMuted=!voiceSoundMuted;voiceEnabled=!voiceSoundMuted;if(voiceSoundMuted)stopSpeaking();updateVoiceControls();}
+function interruptVoice(){if(window.speechSynthesis)window.speechSynthesis.cancel();const o=document.getElementById("voiceOrb");if(o)o.classList.remove("speaking");if(voiceModeActive&&!voiceMicPaused&&!isListening)startListening(true);document.getElementById("voiceModeStatus").textContent="Your turn";}
+function restartVoiceListening(){if(!voiceModeActive||voiceMicPaused||isSending||isListening||(window.speechSynthesis&&window.speechSynthesis.speaking))return;if(voiceRestartTimer)clearTimeout(voiceRestartTimer);voiceRestartTimer=setTimeout(()=>{voiceRestartTimer=null;if(voiceModeActive&&!voiceMicPaused&&!isSending&&!isListening)startListening(true);},500);}
+function closeVoiceMode(){voiceModeActive=false;if(voiceRestartTimer){clearTimeout(voiceRestartTimer);voiceRestartTimer=null;}document.getElementById("voiceModeView").hidden=true;if(isListening&&recognition){try{recognition.stop()}catch(e){}}stopSpeaking();const orb=document.getElementById("voiceOrb");if(orb)orb.classList.remove("speaking","listening");document.getElementById("voiceModeStatus").textContent="Ready";}
 async function loadBrainCapabilities(){
  const grid=document.getElementById("brainCapabilityGrid"),note=document.getElementById("brainCapabilityNote");
  if(!grid||!note)return;
