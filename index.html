@@ -2181,7 +2181,7 @@ async function sendMessage(textFromMic){
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": \`Bearer \${accessToken}\`
+        "Authorization": `Bearer ${accessToken}`
       },
       signal: activeChatAbortController.signal,
       body: JSON.stringify({message:text,history:previousHistory,stream:true})
