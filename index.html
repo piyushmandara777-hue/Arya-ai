@@ -976,6 +976,8 @@ body,body::before,body::after,.arya-main-header,.settings-card,.settings-info-bo
   <button type="button" class="composer-plus" onclick="newChat()" title="New chat" aria-label="New chat">+</button>
   <button type="button" class="action-btn project-attach-btn" id="projectAttachBtn" onclick="document.getElementById('projectFilesInput').click()" title="Attach project files" aria-label="Attach project files">⌁</button>
   <input id="projectFilesInput" type="file" hidden multiple accept=".js,.jsx,.mjs,.cjs,.ts,.tsx,.html,.css,.scss,.json,.md,.txt,.py,.java,.kt,.go,.rs,.php,.rb,.swift,.dart,.vue,.svelte,.sql,.yml,.yaml,.sh,.bash,.xml,.toml">
+  <button type="button" class="action-btn project-attach-btn" onclick="document.getElementById('projectFolderInput').click()" title="Attach a project folder" aria-label="Attach a project folder">▱</button>
+  <input id="projectFolderInput" type="file" hidden multiple webkitdirectory directory>
   <textarea id="messageInput" rows="1" placeholder="Type a message..." aria-label="Message"></textarea>
   <button type="button" class="action-btn send-btn" onclick="sendMessage()" title="Send" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M4 12 20 4 15 20l-3-7-8-1Z"/><path d="M12 13 20 4"/></svg></button>
   <button type="button" class="action-btn mic-btn" id="micBtn" onclick="startListening()" title="Microphone" aria-label="Microphone"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg></button>
