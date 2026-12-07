@@ -974,9 +974,9 @@ body,body::before,body::after,.arya-main-header,.settings-card,.settings-info-bo
 <footer class="arya-composer-footer"><div class="footer-inner">
  <div class="input-wrap">
   <button type="button" class="composer-plus" onclick="newChat()" title="New chat" aria-label="New chat">+</button>
-  <button type="button" class="action-btn project-attach-btn" id="projectAttachBtn" onclick="document.getElementById('projectFilesInput').click()" title="Attach project files" aria-label="Attach project files">⌁</button>
+  <button type="button" class="action-btn project-attach-btn" id="projectAttachBtn" onclick="document.getElementById('projectFilesInput').click()" title="Attach project files" aria-label="Attach project files"><svg viewBox="0 0 24 24"><path d="m8 12.5 6.7-6.7a3.2 3.2 0 0 1 4.5 4.5l-8.5 8.5a5 5 0 0 1-7.1-7.1l8.2-8.2"/></svg></button>
   <input id="projectFilesInput" type="file" hidden multiple accept=".js,.jsx,.mjs,.cjs,.ts,.tsx,.html,.css,.scss,.json,.md,.txt,.py,.java,.kt,.go,.rs,.php,.rb,.swift,.dart,.vue,.svelte,.sql,.yml,.yaml,.sh,.bash,.xml,.toml">
-  <button type="button" class="action-btn project-attach-btn" onclick="document.getElementById('projectFolderInput').click()" title="Attach a project folder" aria-label="Attach a project folder">▱</button>
+  <button type="button" class="action-btn project-attach-btn" onclick="document.getElementById('projectFolderInput').click()" title="Attach a project folder" aria-label="Attach a project folder"><svg viewBox="0 0 24 24"><path d="M3 7.5h7l2 2h9v9.5H3z"/><path d="M3 7.5V5h7l2 2"/></svg></button>
   <input id="projectFolderInput" type="file" hidden multiple webkitdirectory directory>
   <textarea id="messageInput" rows="1" placeholder="Type a message..." aria-label="Message"></textarea>
   <button type="button" class="action-btn send-btn" onclick="sendMessage()" title="Send" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M4 12 20 4 15 20l-3-7-8-1Z"/><path d="M12 13 20 4"/></svg></button>
@@ -1896,7 +1896,10 @@ async function sendMessage(textFromMic){
     conversationHistory = conversationHistory.slice(-30);
     saveHistory();
 
-    setStatus("Response received. Systems ready.");
+    const projectInfo = data.projectContext;
+    setStatus(projectInfo
+      ? "Response received. ARYA used "+projectInfo.includedFiles+" project file(s)."+(projectInfo.warnings?.length ? " "+projectInfo.warnings.length+" context warning(s)." : "")
+      : "Response received. Systems ready.");
 
     if(voiceEnabled) speak(answer);
 
