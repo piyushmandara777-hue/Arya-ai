@@ -33,5 +33,9 @@ jobs:
           if (!html.includes("projectFiles: attachedProjectFiles")) {
             throw new Error("Project files are not included in the chat request.");
           }
+          if (!html.includes("showSelfDevelopmentTracking") || !html.includes("/self-development/proposals")) {
+            throw new Error("Self-development proposal tracking UI is missing.");
+          }
+          console.log("Frontend self-development tracking integration check passed.");
           console.log("Frontend project-context integration check passed.");
           NODE
