@@ -1777,7 +1777,7 @@ function showPatchApprovalControl(parent,data,accessToken){
     approve.disabled=true;
     status.textContent="Verifying approval…";
     try{
-      const endpoint=API_URL.replace(/\\/chat\\/?$/,"")+"/patches/approve";
+      const endpoint=API_URL.replace("/chat","")+"/patches/approve";
       const response=await fetch(endpoint,{
         method:"POST",
         headers:{
