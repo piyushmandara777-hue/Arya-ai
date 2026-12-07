@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - arya-browser-smoke-tests-preview-2026-12-07
+      - arya-preview-frontend
   pull_request:
     branches:
       - arya-preview-frontend
