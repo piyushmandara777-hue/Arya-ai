@@ -1764,7 +1764,7 @@ async function handleProjectFileSelection(event){
  const selected = Array.from(event.target.files || []);
  event.target.value = "";
  if(!selected.length) return;
- const ignoredFolder = /(^|\\/)(node_modules|vendor|dist|build|coverage|\\.git|\\.next|\\.cache)(\\/|$)/i;
+ const ignoredFolders = new Set(["node_modules","vendor","dist","build","coverage",".git",".next",".cache"]);
  const priority = path => {
   const name = path.toLowerCase().split("/").pop();
   const order = {"package.json":0,"index.html":1,"server.js":2,"README.md":3,"tsconfig.json":4,"vite.config.js":5};
@@ -1780,7 +1780,7 @@ async function handleProjectFileSelection(event){
   if(merged.size >= 8){warnings.push("Maximum 8 project files allowed.");break;}
   const path = String(file.webkitRelativePath || file.name || "").replace(/\\/g,"/");
   const extension = path.split(".").pop().toLowerCase();
-  if(ignoredFolder.test(path)) continue;
+  if(path.split("/").some(part=>ignoredFolders.has(part.toLowerCase()))) continue;
   if(!PROJECT_FILE_EXTENSIONS.has(extension)){
    warnings.push(file.name+": unsupported file type skipped.");
    continue;
