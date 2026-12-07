@@ -865,6 +865,28 @@ body,body::before,body::after,.arya-main-header,.settings-card,.settings-info-bo
 body[data-arya-theme="midnight"] .patch-approval-card{background:rgba(12,34,62,.94);border-color:#2867a6;color:#d9efff}
 body[data-arya-theme="midnight"] .patch-approval-card p,body[data-arya-theme="midnight"] .patch-approval-status{color:#9fc7e7}
 body[data-arya-theme="midnight"] .patch-approval-risk{background:#153c65;color:#9fe3ff}
+
+.self-development-card{width:min(100%,680px);margin:10px 0 4px;padding:14px;border:1px solid #9cc8f5;border-radius:17px;background:rgba(237,247,255,.92);color:#173476;box-shadow:0 4px 13px rgba(53,112,199,.08);overflow-wrap:anywhere}
+.self-development-card>strong{display:block;font-size:14px;color:#153b91}
+.self-development-card>p{margin:7px 0 12px;font-size:12px;line-height:1.5;color:#4d6797}
+.self-development-item{margin-top:10px;padding:11px;border:1px solid #d3e5f8;border-radius:12px;background:rgba(255,255,255,.7)}
+.self-development-item strong{display:block;font-size:13px;color:#173b78}
+.self-development-meta{margin:5px 0;font-size:11px;color:#526c9b}
+.self-development-item ul{margin:7px 0;padding-left:18px;font-size:11px;line-height:1.5}
+.self-development-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.self-development-actions button,.self-development-history-toggle{padding:7px 10px;border:1px solid #9bbbe1;border-radius:9px;background:#fff;color:#174d9c;font-size:11px;font-weight:650}
+.self-development-actions button:disabled{opacity:.55}
+.self-development-actions button.primary{background:#236bd0;color:#fff;border-color:#236bd0}
+.self-development-status{display:inline-block;padding:3px 7px;border-radius:8px;background:#e0edff;color:#174d9c;font-size:10px;font-weight:700}
+.self-development-note{margin-top:7px;font-size:11px;line-height:1.45;color:#526c9b}
+.self-development-history{margin-top:8px;padding:8px;border-radius:9px;background:rgba(221,237,255,.55);font-size:11px;line-height:1.5}
+body[data-arya-theme="midnight"] .self-development-card{background:rgba(12,34,62,.94);border-color:#2867a6;color:#d9efff}
+body[data-arya-theme="midnight"] .self-development-card>p,body[data-arya-theme="midnight"] .self-development-meta,body[data-arya-theme="midnight"] .self-development-note{color:#9fc7e7}
+body[data-arya-theme="midnight"] .self-development-item{background:rgba(8,25,48,.75);border-color:#24517c}
+body[data-arya-theme="midnight"] .self-development-item strong{color:#d9efff}
+body[data-arya-theme="midnight"] .self-development-actions button,body[data-arya-theme="midnight"] .self-development-history-toggle{background:#102f50;color:#b9e2ff;border-color:#2867a6}
+body[data-arya-theme="midnight"] .self-development-actions button.primary{background:#236bd0;color:#fff}
+body[data-arya-theme="midnight"] .self-development-status{background:#153c65;color:#9fe3ff}
 </style>
  
 
@@ -1808,6 +1830,125 @@ function showPatchApprovalControl(parent,data,accessToken){
   });
 }
 
+async function showSelfDevelopmentTracking(parent,data,accessToken){
+  const proposalsFromReply=Array.isArray(data?.selfDevelopmentReview?.proposals)?data.selfDevelopmentReview.proposals:[];
+  const migrationRequired=data?.selfDevelopmentTracking?.migrationRequired===true;
+  if(!proposalsFromReply.length&&!migrationRequired) return;
+
+  const card=document.createElement("section");
+  card.className="self-development-card";
+  const heading=document.createElement("strong");
+  heading.textContent="ARYA improvement proposals";
+  const intro=document.createElement("p");
+  intro.textContent="Review suggested improvements. Approval authorizes planning only; it never changes source code or deploys automatically.";
+  card.append(heading,intro);
+
+  if(migrationRequired){
+    const setup=document.createElement("div");
+    setup.className="self-development-note";
+    setup.textContent="Persistent approval and progress tracking need the Supabase self-development migration. Until it is applied, these suggestions are read-only.";
+    card.appendChild(setup);
+    proposalsFromReply.slice(0,8).forEach(proposal=>{
+      const item=document.createElement("article");item.className="self-development-item";
+      const title=document.createElement("strong");title.textContent=proposal.title||"Improvement proposal";
+      const meta=document.createElement("div");meta.className="self-development-meta";
+      meta.textContent=String(proposal.capability||"general")+" · "+String(proposal.impact||"medium")+" impact · confidence "+Math.round((Number(proposal.confidence)||0)*100)+"%";
+      item.append(title,meta);card.appendChild(item);
+    });
+    parent.appendChild(card);
+    return;
+  }
+
+  const list=document.createElement("div");
+  const loading=document.createElement("div");loading.className="self-development-note";loading.textContent="Loading proposal history…";
+  card.append(loading,list);parent.appendChild(card);
+  const base=API_URL.replace(/\/chat\/?$/,"");
+  async function api(path,method="GET",body){
+    const response=await fetch(base+path,{
+      method,
+      headers:{"Authorization":"Bearer "+accessToken,...(body?{"Content-Type":"application/json"}:{})},
+      ...(body?{body:JSON.stringify(body)}:{})
+    });
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok) throw new Error(result.error||"Proposal request failed.");
+    return result;
+  }
+  async function load(){
+    list.replaceChildren();
+    try{
+      const result=await api("/self-development/proposals");
+      const proposals=Array.isArray(result.proposals)?result.proposals:[];
+      loading.textContent=proposals.length?proposals.length+" proposal(s) · saved to your account":"No saved improvement proposals yet.";
+      proposals.forEach(proposal=>{
+        const item=document.createElement("article");item.className="self-development-item";
+        const title=document.createElement("strong");title.textContent=proposal.title||"Improvement proposal";
+        const status=document.createElement("span");status.className="self-development-status";status.textContent=String(proposal.status||"pending").replace(/_/g," ").toUpperCase();
+        const meta=document.createElement("div");meta.className="self-development-meta";
+        meta.textContent=String(proposal.capability||"general")+" · "+String(proposal.impact||"medium")+" impact · confidence "+Math.round((Number(proposal.confidence)||0)*100)+"%";
+        const evidence=document.createElement("div");evidence.className="self-development-note";
+        evidence.textContent="Evidence: "+String(proposal.evidence?.signal||"structured review")+" ("+String(proposal.evidence?.status||"unknown")+")";
+        const criteria=document.createElement("ul");
+        (Array.isArray(proposal.acceptance_criteria)?proposal.acceptance_criteria:[]).forEach(value=>{
+          const li=document.createElement("li");li.textContent=String(value);criteria.appendChild(li);
+        });
+        item.append(title,status,meta,evidence,criteria);
+        if(proposal.progress_note){
+          const note=document.createElement("div");note.className="self-development-note";note.textContent="Latest progress: "+proposal.progress_note;item.appendChild(note);
+        }
+        const actions=document.createElement("div");actions.className="self-development-actions";
+        const addAction=(label,method,path,body,primary=false)=>{
+          const button=document.createElement("button");button.type="button";button.textContent=label;
+          if(primary)button.className="primary";
+          button.addEventListener("click",async()=>{
+            button.disabled=true;button.textContent="Saving…";
+            try{await api(path,method,body);await load();}
+            catch(error){button.disabled=false;button.textContent=label;loading.textContent=error.message;}
+          });
+          actions.appendChild(button);
+        };
+        const id=encodeURIComponent(proposal.id);
+        if(proposal.status==="pending"){
+          addAction("Approve","POST","/self-development/proposals/"+id+"/review",{decision:"approved"},true);
+          addAction("Reject","POST","/self-development/proposals/"+id+"/review",{decision:"rejected"});
+        }else if(proposal.status==="approved"){
+          addAction("Start tracking","POST","/self-development/proposals/"+id+"/progress",{status:"in_progress",note:"Work started"},true);
+          addAction("Mark blocked","POST","/self-development/proposals/"+id+"/progress",{status:"blocked",note:"Waiting for next action"});
+        }else if(proposal.status==="in_progress"){
+          addAction("Mark completed","POST","/self-development/proposals/"+id+"/progress",{status:"completed",note:"Acceptance criteria reviewed"},true);
+          addAction("Mark blocked","POST","/self-development/proposals/"+id+"/progress",{status:"blocked",note:"Blocked pending review"});
+        }else if(proposal.status==="blocked"){
+          addAction("Resume","POST","/self-development/proposals/"+id+"/progress",{status:"in_progress",note:"Work resumed"},true);
+        }
+        const historyButton=document.createElement("button");historyButton.type="button";historyButton.className="self-development-history-toggle";historyButton.textContent="History";
+        const history=document.createElement("div");history.className="self-development-history";history.hidden=true;
+        historyButton.addEventListener("click",async()=>{
+          history.hidden=!history.hidden;
+          if(!history.hidden&& !history.dataset.loaded){
+            history.textContent="Loading history…";
+            try{
+              const events=await api("/self-development/proposals/"+id+"/events");
+              history.replaceChildren();
+              (events.events||[]).forEach(event=>{
+                const line=document.createElement("div");
+                line.textContent=new Date(event.created_at).toLocaleString()+" — "+String(event.from_status||"new")+" → "+String(event.to_status)+(event.note?" · "+event.note:"");
+                history.appendChild(line);
+              });
+              if(!history.children.length)history.textContent="No history yet.";
+              history.dataset.loaded="true";
+            }catch(error){history.textContent=error.message;}
+          }
+        });
+        if(actions.children.length)item.appendChild(actions);
+        item.append(historyButton,history);
+        list.appendChild(item);
+      });
+    }catch(error){
+      loading.textContent="Could not load saved proposals: "+error.message;
+    }
+  }
+  await load();
+}
+
 function showSources(parent,sources){
  if(!Array.isArray(sources) || !sources.length) return;
 
@@ -1973,6 +2114,7 @@ async function sendMessage(textFromMic){
     showKnowledgeProposals(typingBubble.parentElement,data.knowledgeProposals,accessToken);
     showKnowledgeConflicts(typingBubble.parentElement,data.knowledgeConflicts);
     showPatchApprovalControl(typingBubble.parentElement,data,accessToken);
+    showSelfDevelopmentTracking(typingBubble.parentElement,data,accessToken);
 
     conversationHistory.push(
       {role:"user",text:text},
