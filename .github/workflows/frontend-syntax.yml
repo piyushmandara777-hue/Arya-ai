@@ -1,0 +1,37 @@
+name: ARYA Frontend Syntax Checks
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [arya-project-context-preview-2026-12-07]
+
+jobs:
+  frontend-syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Parse inline JavaScript in index.html
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const vm = require("node:vm");
+          const html = fs.readFileSync("index.html", "utf8");
+          const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+          if (!scripts.length) throw new Error("No inline script blocks found.");
+          scripts.forEach((match, index) => {
+            const source = match[1].trim();
+            if (!source) return;
+            new vm.Script(source, { filename: `index.html:inline-script-${index + 1}` });
+            console.log(`Parsed inline script ${index + 1}`);
+          });
+          if (!html.includes("projectFiles: attachedProjectFiles")) {
+            throw new Error("Project files are not included in the chat request.");
+          }
+          console.log("Frontend project-context integration check passed.");
+          NODE
