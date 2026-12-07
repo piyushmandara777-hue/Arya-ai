@@ -853,6 +853,18 @@ body,body::before,body::after,.arya-main-header,.settings-card,.settings-info-bo
 .arya-bottom-nav button.active{background:linear-gradient(135deg,#2578f5,#49b8f4);border-color:transparent;color:#fff;box-shadow:0 5px 18px rgba(39,122,232,.24)}
 .arya-bottom-nav svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:480px){.arya-bottom-nav{gap:8px;padding-left:10px;padding-right:10px}.arya-bottom-nav button{min-height:42px;border-radius:14px}}
+
+.patch-approval-card{width:min(100%,680px);margin:10px 0 4px;padding:14px;border:1px solid #9cc8f5;border-radius:17px;background:rgba(237,247,255,.9);color:#173476;box-shadow:0 4px 13px rgba(53,112,199,.09);overflow-wrap:anywhere}
+.patch-approval-card>strong{display:block;font-size:14px;color:#153b91}
+.patch-approval-card p{margin:7px 0;font-size:12px;line-height:1.5;color:#4d6797}
+.patch-approval-risk{display:inline-block;margin:3px 0 7px;padding:4px 8px;border-radius:9px;background:#e0edff;color:#174d9c;font-size:11px;font-weight:700}
+.patch-approval-card ul{margin:5px 0 10px;padding-left:20px;font-size:12px;line-height:1.6}
+.patch-approval-button{padding:10px 14px;border:1px solid #1c66d5;border-radius:12px;background:linear-gradient(135deg,#2879ed,#1858c9);color:#fff;font-size:12px;font-weight:700}
+.patch-approval-button:disabled{opacity:.55}
+.patch-approval-status{margin-top:8px;font-size:11px;line-height:1.45;color:#526c9b;overflow-wrap:anywhere}
+body[data-arya-theme="midnight"] .patch-approval-card{background:rgba(12,34,62,.94);border-color:#2867a6;color:#d9efff}
+body[data-arya-theme="midnight"] .patch-approval-card p,body[data-arya-theme="midnight"] .patch-approval-status{color:#9fc7e7}
+body[data-arya-theme="midnight"] .patch-approval-risk{background:#153c65;color:#9fe3ff}
 </style>
  
 
@@ -1724,6 +1736,78 @@ async function deleteMemoryItem(id,label){
 }
 
 
+
+function showPatchApprovalControl(parent,data,accessToken){
+  const manifest=data?.projectApproval;
+  const patchSet=data?.projectPatchSet;
+  if(!manifest||!patchSet||!Array.isArray(patchSet.files)||!patchSet.files.length) return;
+
+  const card=document.createElement("section");
+  card.className="patch-approval-card";
+  const title=document.createElement("strong");
+  title.textContent="Patch approval required";
+  const description=document.createElement("p");
+  description.textContent="ARYA has reviewed this patch. Approval creates a downloadable export only; it does not modify your project or deploy anything.";
+  const risk=document.createElement("div");
+  risk.className="patch-approval-risk";
+  risk.textContent="Risk level: "+String(manifest.risk||"unknown").toUpperCase();
+  const files=document.createElement("ul");
+  patchSet.files.forEach(file=>{
+    const item=document.createElement("li");
+    item.textContent=String(file.path||"")+" ("+String(file.action||"change")+")";
+    files.appendChild(item);
+  });
+  const approve=document.createElement("button");
+  approve.type="button";
+  approve.className="patch-approval-button";
+  approve.textContent="Approve & download export";
+  const status=document.createElement("div");
+  status.className="patch-approval-status";
+  status.textContent="Expires in 30 minutes. Exact approval phrase: "+manifest.confirmation;
+  card.append(title,description,risk,files,approve,status);
+  parent.appendChild(card);
+
+  approve.addEventListener("click",async()=>{
+    const entered=window.prompt("Review the listed files. To approve this exact patch, type:\n"+manifest.confirmation);
+    if(entered===null) return;
+    if(entered.trim()!==manifest.confirmation){
+      status.textContent="Approval cancelled. The confirmation did not match.";
+      return;
+    }
+    approve.disabled=true;
+    status.textContent="Verifying approval…";
+    try{
+      const endpoint=API_URL.replace(/\\/chat\\/?$/,"")+"/patches/approve";
+      const response=await fetch(endpoint,{
+        method:"POST",
+        headers:{
+          "Content-Type":"application/json",
+          "Authorization":"Bearer "+accessToken
+        },
+        body:JSON.stringify({manifest,patchSet,confirmation:entered.trim()})
+      });
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok||!result.approvedExport?.approved) throw new Error(result.error||"Approval could not be verified.");
+
+      const exportData=JSON.stringify(result.approvedExport,null,2);
+      const blob=new Blob([exportData],{type:"application/json"});
+      const downloadUrl=URL.createObjectURL(blob);
+      const link=document.createElement("a");
+      link.href=downloadUrl;
+      link.download="arya-approved-patch-"+result.approvedExport.patchId.slice(0,12)+".json";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(()=>URL.revokeObjectURL(downloadUrl),1000);
+      status.textContent="Approved export downloaded. No project files were changed and nothing was deployed.";
+      approve.textContent="Export downloaded";
+    }catch(error){
+      status.textContent="Approval failed: "+error.message;
+      approve.disabled=false;
+    }
+  });
+}
+
 function showSources(parent,sources){
  if(!Array.isArray(sources) || !sources.length) return;
 
@@ -1888,6 +1972,7 @@ async function sendMessage(textFromMic){
     showMemoryProposals(typingBubble.parentElement,data.memoryProposals,accessToken);
     showKnowledgeProposals(typingBubble.parentElement,data.knowledgeProposals,accessToken);
     showKnowledgeConflicts(typingBubble.parentElement,data.knowledgeConflicts);
+    showPatchApprovalControl(typingBubble.parentElement,data,accessToken);
 
     conversationHistory.push(
       {role:"user",text:text},
