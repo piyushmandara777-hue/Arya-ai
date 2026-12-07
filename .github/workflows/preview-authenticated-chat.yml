@@ -1,0 +1,36 @@
+name: ARYA Preview authenticated chat test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  authenticated-chat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out Preview frontend
+        uses: actions/checkout@v4
+        with:
+          ref: arya-preview-frontend
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install test dependencies
+        run: npm install
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Test authenticated ARYA chat
+        run: npx playwright test tests/browser/authenticated-chat.spec.js
+        env:
+          CI: true
+          ARYA_PREVIEW_URL: https://arya-preview-frontend.onrender.com
+          ARYA_TEST_EMAIL: ${{ secrets.ARYA_TEST_EMAIL }}
+          ARYA_TEST_PASSWORD: ${{ secrets.ARYA_TEST_PASSWORD }}
